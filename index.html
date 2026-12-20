@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AurixAI">
+<meta name="theme-color" content="#050B14">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="icon" type="image/png" href="/icon.svg">
+<title>AurixAI</title>
+<style>
+:root{
+  --void:#050B14; --panel:#0A1626; --line:#17324d; --g:#0b2036; --cyan:#5CE1FF; --onacc:#03121d; --ice:#CFF4FF;
+  --amber:#FFB547; --dim:#6F8CA6; --fs:16px; --cfs:14px;
+  --font:"Avenir Next","SF Pro Display",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+@supports (height:100dvh){html,body{height:100dvh}}
+body{
+  background:radial-gradient(120% 80% at 15% 0%,var(--g) 0%,var(--void) 62%);
+  background-color:var(--void);
+  color:var(--ice);font-family:var(--font);
+  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+  overflow:hidden;
+}
+.app{height:100%;display:grid;grid-template-columns:minmax(310px,400px) 1fr;gap:16px;padding:16px}
+.app.noleft{grid-template-columns:1fr}
+.app.noleft .left{display:none}
+.left{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;padding-right:2px;-webkit-overflow-scrolling:touch}
+.card{background:linear-gradient(180deg,rgba(92,225,255,.05),rgba(92,225,255,.015));border:1px solid var(--line);border-radius:14px;padding:14px 16px;flex-shrink:0}
+.card h2{font-size:13px;font-weight:500;color:var(--dim);margin-bottom:10px}
+.muted{font-size:13.5px;color:var(--dim);line-height:1.5}
+
+.clock{display:grid;place-items:center;position:relative;padding:6px 0}
+.clock svg{width:min(250px,60vw);height:auto;display:block}
+.ring-slow{transform-origin:150px 150px;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.face{position:absolute;text-align:center}
+.time{font-size:46px;font-weight:200;font-variant-numeric:tabular-nums;line-height:1}
+.date{margin-top:6px;font-size:13px;color:var(--dim)}
+
+.wx-now{display:flex;align-items:center;gap:14px}
+.wx-now svg{width:54px;height:54px;color:var(--cyan);flex-shrink:0}
+.temp{font-size:42px;font-weight:200;line-height:1}
+.wx-desc{font-size:15px}
+.wx-sub{font-size:12.5px;color:var(--dim);margin-top:3px;line-height:1.4}
+.fc{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.fc div{text-align:center;font-size:12px;color:var(--dim)}
+.fc svg{width:24px;height:24px;color:var(--cyan);margin:4px auto;display:block}
+.fc b{display:block;font-weight:500;color:var(--ice);font-size:12px}
+
+.list{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.list li{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.list .t{min-width:0;word-wrap:break-word;flex:1}
+.list .t small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.list .cd{font-variant-numeric:tabular-nums;color:var(--cyan);font-size:18px;font-weight:300}
+.x{background:transparent;border:0;color:var(--dim);font-size:13px;padding:6px;cursor:pointer;font-family:inherit}
+.btn{display:inline-block;background:transparent;color:var(--cyan);border:1px solid var(--cyan);border-radius:10px;padding:10px 16px;font-size:15px;cursor:pointer;text-decoration:none;font-family:inherit}
+.btn:active{background:rgba(92,225,255,.15)}
+.btn.sm{padding:7px 12px;font-size:14px}
+.btn.warn{color:var(--amber);border-color:var(--amber)}
+.btn.on{background:var(--cyan);color:var(--onacc)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.chip:focus-visible,.x:focus-visible,.icon:focus-visible,summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.notif{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+
+/* Sohbet */
+.chat{display:flex;flex-direction:column;min-height:0;padding:0;position:relative}
+.chat-head{padding:10px 14px 10px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.orb{width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);flex-shrink:0}
+.busy .orb{animation:pulse 1s ease-in-out infinite;background:var(--amber);box-shadow:0 0 14px var(--amber)}
+.talk .orb{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.5);opacity:.6}}
+.chat-head .nm{font-size:17px;font-weight:500}
+.chat-head .st{font-size:12.5px;color:var(--dim)}
+.chat-head .sp{flex:1}
+.hb{display:flex;gap:8px;flex-wrap:wrap}
+#stopbtn{display:none}
+.talk #stopbtn{display:inline-block}
+
+/* Avatar */
+.stage{display:grid;place-items:center;padding:8px 0 4px;border-bottom:1px solid var(--line);flex-shrink:0}
+.stage.off{display:none}
+.stage svg{width:104px;height:104px;display:block;overflow:visible}
+.av-ring{transform-origin:60px 60px;transform-box:view-box}
+.busy .av-ring{stroke:var(--amber)!important}
+.listen .av-ring{animation:ringp 1.2s ease-in-out infinite}
+.talk .av-ring{animation:ringp 1.6s ease-in-out infinite}
+@keyframes ringp{50%{transform:scale(1.08);opacity:.9}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blinkeye 5s infinite}
+@keyframes blinkeye{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.listen .eye{animation:none;transform:scale(1.25)}
+.busy .eye{animation:none;transform:translateY(-3px)}
+.mouth{transform-box:fill-box;transform-origin:center}
+.talk .mouth{animation:mouth .32s ease-in-out infinite alternate}
+@keyframes mouth{from{transform:scaleY(1)}to{transform:scaleY(4.5)}}
+
+/* Çekmeceler */
+.drawer{position:absolute;left:0;right:0;top:0;bottom:0;background:var(--void);z-index:5;overflow-y:auto;padding:16px 18px;display:none;border-radius:14px;-webkit-overflow-scrolling:touch}
+.drawer.open{display:block}
+.drawer h3{font-size:15px;font-weight:500;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.chatlist li{padding:0}
+.chatlist .pick{flex:1;min-width:0;text-align:left;background:transparent;border:0;color:var(--ice);font-family:inherit;font-size:15px;padding:11px 12px;cursor:pointer}
+.chatlist .pick small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+.chatlist li.on{border-color:var(--cyan)}
+
+/* Ayarlar */
+.sgroup{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+details.sgroup{padding:0}
+details.sgroup>summary{list-style:none;cursor:pointer;padding:14px;font-size:13px;font-weight:500;color:var(--cyan);display:flex;justify-content:space-between;align-items:center}
+details.sgroup>summary::-webkit-details-marker{display:none}
+details.sgroup>summary::after{content:"+";color:var(--dim);font-size:16px}
+details.sgroup[open]>summary::after{content:"\2212"}
+details.sgroup>.body{padding:0 14px 14px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field label,.field .lb{font-size:13px;color:var(--dim)}
+.field .hint,.hint{font-size:12px;color:var(--dim);line-height:1.4}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.field input[type=text],.field textarea,.field select{width:100%;background:rgba(92,225,255,.04);border:1px solid var(--line);border-radius:10px;color:var(--ice);font-size:16px;padding:10px 12px;font-family:inherit}
+.field select option{background:var(--panel);color:var(--ice)}
+.field textarea{min-height:84px;resize:vertical;line-height:1.45}
+input[type=range]{flex:1;min-width:120px;padding:0;border:0;background:none;accent-color:var(--cyan)}
+input[type=color]{width:44px;height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:15px}
+.sw input{width:22px;height:22px;flex:none;padding:0;accent-color:var(--cyan)}
+.badge{display:inline-block;font-size:11px;color:var(--amber);border:1px solid var(--amber);border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.swatches{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.swatch.on{border-color:var(--ice)}
+.stack{display:flex;flex-direction:column;gap:10px}
+
+.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.msg{max-width:80%;padding:11px 14px;border-radius:14px;font-size:var(--fs);line-height:1.5;white-space:pre-wrap;word-wrap:break-word;min-width:0}
+.msg.ai{align-self:flex-start;background:rgba(92,225,255,.08);background:color-mix(in srgb,var(--cyan) 9%,transparent);border:1px solid var(--line)}
+.msg.ai:has(.code),.msg.ai:has(.tw){max-width:96%}
+.msg.me{align-self:flex-end;background:var(--cyan);color:var(--onacc)}
+.msg.me .x{color:var(--onacc);opacity:.7}
+.msg.err{align-self:flex-start;border:1px solid var(--amber);color:var(--amber)}
+.msg.sys{align-self:center;max-width:90%;font-size:13.5px;color:var(--amber);border:1px dashed var(--amber);text-align:center}
+.msg .btn{margin-top:10px;display:block;text-align:center}
+.msg code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+.msg a:not(.btn){color:var(--cyan)}
+.msg .h{font-weight:600;margin-top:4px}
+.msg hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.msg blockquote{border-left:3px solid var(--cyan);padding-left:10px;color:var(--dim);margin:4px 0}
+.msg .tw{overflow-x:auto;margin:6px 0;white-space:normal}
+.msg .tw table{border-collapse:collapse;font-size:.92em}
+.msg .tw th,.msg .tw td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top}
+.msg .tw th{color:var(--cyan);font-weight:500}
+.acts{display:flex;gap:2px;margin-top:6px;justify-content:flex-end;flex-wrap:wrap;white-space:normal}
+.acts .x{padding:4px 8px}
+.ths{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.th{width:72px;height:72px;object-fit:cover;border-radius:8px;display:block}
+.dots span{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--cyan);animation:blink 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s;margin-right:0}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+
+/* Kod blokları */
+.code{margin:8px 0;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.38);overflow:hidden;white-space:normal;text-align:left}
+.code-h{display:flex;align-items:center;gap:2px;padding:2px 6px 2px 12px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.03)}
+.code-h .lang{font-size:12px;color:var(--dim);flex:1;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.code pre{margin:0;padding:10px 12px;font-size:var(--cfs);line-height:1.5;white-space:pre;overflow-x:auto;tab-size:2;counter-reset:ln;-webkit-overflow-scrolling:touch}
+.wrapcode .code pre{white-space:pre-wrap;word-break:break-word}
+.code code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:1em}
+.cl::before{counter-increment:ln;content:counter(ln);display:inline-block;width:2.4em;margin-right:.9em;text-align:right;color:var(--dim);opacity:.6;user-select:none;-webkit-user-select:none}
+.nolines .cl::before{display:none}
+.t-c{color:#6F8CA6;font-style:italic}.t-s{color:#9be28a}.t-n{color:#FFB547}.t-k{color:#c9a7ff}.t-f{color:#5CE1FF}.t-p{color:#7fd1ff}.t-t{color:#ff8fa3}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 10px}
+.chip{background:transparent;color:var(--ice);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+.chip:active{border-color:var(--cyan)}
+.pend{display:none;gap:8px;flex-wrap:wrap;padding:0 18px 8px}
+.pend.has{display:flex}
+.pi{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;align-items:center}
+.pi img{width:56px;height:56px;object-fit:cover;display:block}
+.pi .nm{padding:6px 10px;font-size:13px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi .x{position:absolute;top:0;right:0;background:rgba(0,0,0,.65);color:#fff;border-radius:0 0 0 8px;padding:2px 8px}
+.pi.file .x{position:static;background:none;color:var(--dim);border-radius:0}
+.composer{display:flex;gap:10px;padding:12px 18px 18px;border-top:1px solid var(--line);align-items:flex-end}
+#input{flex:1;min-width:0;min-height:50px;max-height:180px;resize:none;background:rgba(92,225,255,.04);border:1px solid var(--line);border-radius:12px;color:var(--ice);font-size:17px;line-height:1.4;padding:12px 14px;font-family:inherit}
+#input::placeholder{color:var(--dim)}
+.icon{width:50px;height:50px;flex-shrink:0;background:transparent;border:1px solid var(--line);border-radius:12px;color:var(--cyan);cursor:pointer;display:grid;place-items:center}
+.icon svg{width:22px;height:22px}
+.icon.on{background:var(--amber);border-color:var(--amber);color:#03121d}
+.send{height:50px;background:var(--cyan);color:var(--onacc);border:0;border-radius:12px;padding:0 20px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.send:disabled,.icon:disabled{opacity:.5}
+
+/* Kaplamalar */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:none;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.overlay.open{display:flex}
+.ov-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.ov-h .sp{flex:1}
+#camvideo{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.cam-bar{display:flex;gap:12px;justify-content:center;padding:14px}
+#prevframe{flex:1;border:0;background:#fff;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;background:var(--panel);border:1px solid var(--cyan);color:var(--ice);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;display:none;text-align:center}
+.toast.show{display:block}
+
+@media (max-width:820px){
+  body{overflow:auto}
+  .app{grid-template-columns:1fr;height:auto;min-height:100%}
+  .left{overflow:visible}
+  .chat{min-height:84vh;order:-1}
+  .stage svg{width:84px;height:84px}
+  .msg{max-width:90%}
+}
+@media (prefers-reduced-motion:reduce){.ring-slow,.busy .orb,.talk .orb,.dots span,.eye,.talk .mouth,.listen .av-ring,.talk .av-ring{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="left">
+    <section class="card clock" aria-label="Saat" id="c_clock">
+      <svg viewBox="0 0 300 300" aria-hidden="true">
+        <circle cx="150" cy="150" r="138" fill="none" stroke="#17324d" stroke-width="2"/>
+        <circle cx="150" cy="150" r="138" fill="none" stroke="#5CE1FF" stroke-width="3" stroke-linecap="round"
+                id="sec" transform="rotate(-90 150 150)" stroke-dasharray="867" stroke-dashoffset="867"/>
+        <g class="ring-slow">
+          <circle cx="150" cy="150" r="120" fill="none" stroke="#5CE1FF" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 9"/>
+          <circle cx="150" cy="150" r="104" fill="none" stroke="#FFB547" stroke-opacity=".6" stroke-width="2" stroke-dasharray="40 90 12 90"/>
+        </g>
+        <circle cx="150" cy="150" r="88" fill="none" stroke="#17324d" stroke-width="1"/>
+      </svg>
+      <div class="face"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
+    </section>
+
+    <section class="card" aria-label="Hava durumu" id="c_weather">
+      <h2 id="wxcity">Hava durumu</h2>
+      <div class="wx-now"><div id="wxicon"></div><div class="temp" id="temp">--°</div>
+        <div><div class="wx-desc" id="wxdesc">Yükleniyor</div><div class="wx-sub" id="wxsub"></div></div></div>
+      <div class="fc" id="fc"></div>
+    </section>
+
+    <section class="card" aria-label="Hatırlatmalar" id="c_reminders">
+      <h2>Hatırlatmalar</h2>
+      <ul class="list" id="rems"></ul>
+      <p class="muted" id="norem">Hatırlatma yok. AurixAI'ya "yarın 9'da toplantıyı hatırlat" de.</p>
+      <div class="notif" id="notif"></div>
+    </section>
+
+    <section class="card" aria-label="Sayaçlar" id="c_timers">
+      <h2>Sayaçlar</h2>
+      <ul class="list" id="timers"></ul>
+      <p class="muted" id="notimer">Sayaç yok. "10 dakika sayaç kur" de.</p>
+    </section>
+
+    <section class="card" aria-label="AurixAI'nın bildikleri" id="c_memory">
+      <h2>AurixAI'nın bildikleri</h2>
+      <ul class="list" id="mem"></ul>
+      <p class="muted" id="nomem">Henüz bir şey yok. "Bunu hatırla: ..." diyebilirsin.</p>
+    </section>
+  </aside>
+
+  <section class="card chat" aria-label="Sohbet" id="chatcard">
+    <div class="chat-head">
+      <span class="orb"></span>
+      <div><div class="nm">AurixAI</div><div class="st" id="status">Hazır</div></div>
+      <span class="sp"></span>
+      <div class="hb">
+        <button class="btn sm warn" id="stopbtn" type="button">Sustur</button>
+        <button class="btn sm" id="newchat" type="button">Yeni sohbet</button>
+        <button class="btn sm" id="chats" type="button">Sohbetler</button>
+        <button class="btn sm" id="codebtn" type="button">Kod modu: kapalı</button>
+        <button class="btn sm" id="speakbtn" type="button">Sesli yanıt: kapalı</button>
+        <button class="btn sm" id="settingsbtn" type="button">Ayarlar</button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage" aria-hidden="true">
+      <svg viewBox="0 0 120 120">
+        <circle class="av-ring" cx="60" cy="60" r="54" fill="none" stroke="#5CE1FF" stroke-opacity=".4" stroke-width="2" stroke-dasharray="4 6"/>
+        <circle cx="60" cy="60" r="44" fill="#0A1626" stroke="#5CE1FF" stroke-width="2"/>
+        <circle cx="60" cy="60" r="44" fill="url(#avg)" opacity=".5"/>
+        <defs><radialGradient id="avg" cx="50%" cy="35%" r="70%"><stop offset="0" stop-color="#5CE1FF" stop-opacity=".35"/><stop offset="1" stop-color="#5CE1FF" stop-opacity="0"/></radialGradient></defs>
+        <ellipse class="eye" cx="46" cy="54" rx="4.5" ry="6" fill="#CFF4FF"/>
+        <ellipse class="eye" cx="74" cy="54" rx="4.5" ry="6" fill="#CFF4FF"/>
+        <ellipse class="mouth" cx="60" cy="78" rx="10" ry="2.2" fill="#5CE1FF"/>
+      </svg>
+    </div>
+
+    <div class="drawer" id="drawer" role="dialog" aria-label="Geçmiş sohbetler">
+      <h3><span>Geçmiş sohbetler</span><button class="x" id="closedrawer" type="button">Kapat</button></h3>
+      <ul class="list chatlist" id="chatlist"></ul>
+      <p class="muted" id="nochats">Henüz kayıtlı sohbet yok.</p>
+    </div>
+
+    <div class="drawer" id="sdrawer" role="dialog" aria-label="Ayarlar">
+      <h3><span>Ayarlar</span><button class="x" id="closesettings" type="button">Kapat</button></h3>
+
+      <details class="sgroup" open>
+        <summary>Beni tanısın</summary>
+        <div class="body">
+          <div class="field"><label for="s_name">Adın</label><input type="text" id="s_name" autocomplete="off" placeholder="Örn. Ahmet"></div>
+          <div class="field"><label for="s_call">Sana nasıl hitap etsin?</label><input type="text" id="s_call" autocomplete="off" placeholder="Örn. Ahmet Bey, patron, kanka"></div>
+          <div class="field"><label for="s_about">Hakkında bilmesi gerekenler</label>
+            <textarea id="s_about" placeholder="Mesleğin, ilgi alanların, aile, alışkanlıkların, hedeflerin..."></textarea>
+            <span class="hint">Her mesajda AurixAI'ya iletilir. Sohbette "bunu hatırla" demekten farkı: bu alan sabittir.</span></div>
+        </div>
+      </details>
+
+      <details class="sgroup">
+        <summary>Davranış ve dil</summary>
+        <div class="body">
+          <div class="field"><label for="s_tone">Konuşma tarzı</label>
+            <select id="s_tone">
+              <option value="samimi">Samimi ve sıcak</option>
+              <option value="resmi">Resmi ve saygılı</option>
+              <option value="kısa">Kısa ve net</option>
+              <option value="esprili">Esprili</option>
+              <option value="detaylı">Ayrıntılı ve açıklayıcı</option>
+            </select></div>
+          <div class="field"><label for="s_len">Cevap uzunluğu</label>
+            <select id="s_len">
+              <option value="auto">Otomatik</option>
+              <option value="short">Kısa</option>
+              <option value="medium">Orta</option>
+              <option value="long">Uzun ve kapsamlı</option>
+            </select></div>
+          <div class="field"><label for="s_lang">Konuşma dili</label>
+            <select id="s_lang">
+              <option value="tr">Türkçe</option>
+              <option value="en">English</option>
+            </select>
+            <span class="hint">Cevap dilini, mikrofonu ve sesli okumayı etkiler.</span></div>
+          <div class="field"><label for="s_depth">Düşünme seviyesi</label>
+            <select id="s_depth">
+              <option value="hızlı">Hızlı</option>
+              <option value="dengeli">Dengeli</option>
+              <option value="derin">Derin düşünsün</option>
+            </select>
+            <span class="hint">Sunucu destekliyorsa model hızını ve akıl yürütme derinliğini belirler.</span></div>
+          <div class="field"><label class="sw" for="s_emoji"><span>Emoji kullanabilsin</span><input type="checkbox" id="s_emoji"></label></div>
+          <div class="field"><label for="s_instr">Özel talimatlar</label>
+            <textarea id="s_instr" placeholder="Örn. Cevapların hep 3 cümleyi geçmesin. Bana her zaman önce özet ver."></textarea></div>
+        </div>
+      </details>
+
+      <details class="sgroup">
+        <summary>Kod yazma</summary>
+        <div class="body">
+          <div class="field"><label class="sw" for="s_codemode"><span>Kod asistanı modu<br><span class="hint">Açıkken AurixAI kod odaklı, eksiksiz ve çalışır cevaplar vermeye çalışır.</span></span><input type="checkbox" id="s_codemode"></label></div>
+          <div class="field"><label for="s_codelang">Tercih edilen dil</label>
+            <select id="s_codelang">
+              <option value="auto">Otomatik</option>
+              <option value="javascript">JavaScript</option>
+              <option value="typescript">TypeScript</option>
+              <option value="python">Python</option>
+              <option value="html">HTML / CSS</option>
+              <option value="swift">Swift</option>
+              <option value="java">Java</option>
+              <option value="csharp">C#</option>
+              <option value="go">Go</option>
+              <option value="rust">Rust</option>
+              <option value="sql">SQL</option>
+              <option value="bash">Bash</option>
+            </select></div>
+          <div class="field"><label for="s_codeexp">Açıklama düzeyi</label>
+            <select id="s_codeexp">
+              <option value="yok">Sadece kod</option>
+              <option value="kisa">Kısa açıklama</option>
+              <option value="adim">Adım adım anlat</option>
+            </select></div>
+          <div class="field"><label for="s_codefs">Kod yazı boyutu</label><div class="row"><input type="range" id="s_codefs" min="11" max="19" step="1"><span class="muted" id="s_codefsv"></span></div></div>
+          <div class="field"><label class="sw" for="s_codewrap"><span>Uzun satırları kaydır</span><input type="checkbox" id="s_codewrap"></label></div>
+          <div class="field"><label class="sw" for="s_codelines"><span>Satır numaraları</span><input type="checkbox" id="s_codelines"></label></div>
+          <div class="field"><label class="sw" for="s_coderun"><span>Çalıştır / Önizle düğmeleri<br><span class="hint">JavaScript, HTML ve SVG kodları izole bir alanda çalışır; uygulama verilerine erişemez.</span></span><input type="checkbox" id="s_coderun"></label></div>
+        </div>
+      </details>
+
+      <details class="sgroup">
+        <summary>Görsel algılama</summary>
+        <div class="body">
+          <div class="field"><label for="s_imgmax">Fotoğraf kalitesi</label>
+            <select id="s_imgmax">
+              <option value="1024">Düşük (hızlı, ucuz)</option>
+              <option value="1568">Dengeli</option>
+              <option value="2000">Yüksek (küçük yazılar için)</option>
+            </select></div>
+          <div class="field"><label for="s_camface">Varsayılan kamera</label>
+            <select id="s_camface">
+              <option value="environment">Arka kamera</option>
+              <option value="user">Ön kamera</option>
+            </select></div>
+          <div class="field"><label class="sw" for="s_imghints"><span>Fotoğraf eklenince hızlı soru önerileri</span><input type="checkbox" id="s_imghints"></label></div>
+          <p class="hint">Fotoğrafları mikrofonun yanındaki kamera düğmesiyle çek, ataç düğmesiyle seç, yapıştır veya sohbete sürükle.</p>
+        </div>
+      </details>
+
+      <details class="sgroup">
+        <summary>Ses</summary>
+        <div class="body">
+          <div class="field"><label for="s_gender">Ses tercihi</label>
+            <select id="s_gender">
+              <option value="female">Kadın sesi</option>
+              <option value="male">Erkek sesi</option>
+              <option value="auto">Otomatik</option>
+            </select></div>
+          <div class="field"><label for="s_voice">Ses seç</label>
+            <select id="s_voice"></select>
+            <span class="hint" id="s_voicehint"></span></div>
+          <div class="field"><label for="s_rate">Hız</label><div class="row"><input type="range" id="s_rate" min="0.7" max="1.4" step="0.05"><span class="muted" id="s_ratev"></span></div></div>
+          <div class="field"><label for="s_pitch">Ton (ince / kalın)</label><div class="row"><input type="range" id="s_pitch" min="0.7" max="1.5" step="0.05"><span class="muted" id="s_pitchv"></span></div></div>
+          <div class="field"><label class="sw" for="s_auto"><span>El serbest sohbet<br><span class="hint">Sesli sorduğunda cevap bitince mikrofon kendiliğinden açılır.</span></span><input type="checkbox" id="s_auto"></label></div>
+          <button class="btn sm" id="s_test" type="button">Sesi dene</button>
+        </div>
+      </details>
+
+      <details class="sgroup">
+        <summary>Görünüm ve giriş</summary>
+        <div class="body">
+          <div class="field"><label for="s_theme">Arka plan</label>
+            <select id="s_theme">
+              <option value="navy">Derin lacivert</option>
+              <option value="oled">Siyah (OLED)</option>
+              <option value="slate">Antrasit</option>
+            </select></div>
+          <div class="field"><span class="lb">Vurgu rengi</span>
+            <div class="swatches" id="s_accent"></div>
+            <div class="row"><input type="color" id="s_color" aria-label="Özel renk"><button class="btn sm" id="s_colorreset" type="button">Rengi sıfırla</button></div></div>
+          <div class="field"><label for="s_fs">Mesaj yazı boyutu</label><div class="row"><input type="range" id="s_fs" min="14" max="22" step="1"><span class="muted" id="s_fsv"></span></div></div>
+          <div class="field"><label class="sw" for="s_avatar"><span>Yüz animasyonu</span><input type="checkbox" id="s_avatar"></label></div>
+          <div class="field"><label class="sw" for="s_enter"><span>Enter ile gönder<br><span class="hint">Kapalıysa Enter satır ekler, Ctrl/Cmd + Enter gönderir. Shift + Enter her zaman satır ekler.</span></span><input type="checkbox" id="s_enter"></label></div>
+          <div class="field"><span class="lb">Sol paneldeki kartlar</span><div class="stack" id="s_cards"></div></div>
+          <div class="field"><label for="s_chips">Kısayol düğmeleri</label>
+            <textarea id="s_chips" placeholder="Her satıra bir kısayol"></textarea>
+            <span class="hint">Her satır bir düğme olur (en fazla 10).</span>
+            <div class="row"><button class="btn sm" id="s_chipsreset" type="button">Varsayılana dön</button></div></div>
+        </div>
+      </details>
+
+      <details class="sgroup">
+        <summary>Konum ve hatırlatma</summary>
+        <div class="body">
+          <div class="field"><label for="s_city">Şehir (hava durumu)</label>
+            <div class="row"><input type="text" id="s_city" autocomplete="off" style="flex:1;min-width:140px"><button class="btn sm" id="s_citybtn" type="button">Değiştir</button></div>
+            <div class="row"><button class="btn sm" id="s_geo" type="button">Konumumu kullan</button></div></div>
+          <div class="field"><label for="s_snooze">Erteleme süresi</label>
+            <select id="s_snooze">
+              <option value="5">5 dakika</option>
+              <option value="10">10 dakika</option>
+              <option value="15">15 dakika</option>
+              <option value="30">30 dakika</option>
+              <option value="60">1 saat</option>
+            </select></div>
+        </div>
+      </details>
+
+      <details class="sgroup">
+        <summary>Veriler</summary>
+        <div class="body">
+          <p class="muted" style="margin-bottom:8px">Veriler bu cihazın tarayıcısında saklanır. Cihaz değiştirirsen veya tarayıcı verilerini silersen kaybolur; düzenli yedek al.</p>
+          <p class="hint" id="s_storage" style="margin-bottom:12px"></p>
+          <div class="row">
+            <button class="btn sm" id="s_export" type="button">Yedek indir</button>
+            <button class="btn sm" id="s_import" type="button">Yedek yükle</button>
+            <button class="btn sm" id="s_persist" type="button">Kalıcı depolama iste</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm warn" id="s_resetsettings" type="button">Ayarları varsayılana döndür</button>
+            <button class="btn sm warn" id="s_reset" type="button">Her şeyi sil</button>
+          </div>
+          <input type="file" id="s_file" accept="application/json,.json" style="display:none">
+        </div>
+      </details>
+    </div>
+
+    <div class="log" id="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <div class="pend" id="pend"></div>
+    <form class="composer" id="form" autocomplete="off">
+      <button class="icon" id="mic" type="button" aria-label="Sesle konuş">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <button class="icon" id="cam" type="button" aria-label="Kamera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      </button>
+      <button class="icon" id="attach" type="button" aria-label="Fotoğraf veya dosya ekle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.4 3.4 0 0 1 4.8 4.8l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>
+      </button>
+      <textarea id="input" rows="1" placeholder="AurixAI'ya yaz" aria-label="Mesaj" enterkeyhint="send"></textarea>
+      <button class="send" id="send" type="submit">Gönder</button>
+    </form>
+    <input type="file" id="filecam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fileany" multiple hidden accept="image/*,.txt,.md,.json,.csv,.js,.mjs,.ts,.jsx,.tsx,.py,.html,.css,.java,.c,.h,.cpp,.cs,.go,.rs,.rb,.php,.sh,.sql,.yml,.yaml,.xml,.swift,.kt,.log">
+  </section>
+</div>
+
+<div class="overlay" id="camera" role="dialog" aria-modal="true" aria-label="Kamera">
+  <div class="ov-h"><strong>Kamera</strong><span class="sp"></span><button class="btn sm" id="camflip" type="button">Çevir</button><button class="btn sm" id="camclose" type="button">Kapat</button></div>
+  <video id="camvideo" autoplay playsinline muted></video>
+  <div class="cam-bar"><button class="btn" id="camshot" type="button">Fotoğraf çek</button></div>
+</div>
+<div class="overlay" id="preview" role="dialog" aria-modal="true" aria-label="Kod önizleme">
+  <div class="ov-h"><strong id="prevtitle">Önizleme</strong><span class="sp"></span><button class="btn sm" id="prevclose" type="button">Kapat</button></div>
+  <iframe id="prevframe" title="Kod önizleme" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+
+  // ---- Depolama (küçük veriler: localStorage, sohbetler: IndexedDB) ----
+  let storeWarned = false;
+  function store(k, v){
+    try {
+      if (v === undefined) { const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; }
+      localStorage.setItem(k, JSON.stringify(v));
+      return true;
+    } catch(e){
+      if (v !== undefined && !storeWarned){
+        storeWarned = true;
+        toast('Depolama dolu veya kapalı: değişiklikler kaydedilemiyor. Ayarlar > Veriler bölümünden yedek al.', 7000);
+      }
+      return null;
+    }
+  }
+  const DB = (function(){
+    let dbp = null;
+    function open(){
+      if (dbp) return dbp;
+      dbp = new Promise((res, rej) => {
+        try {
+          const r = indexedDB.open('aurixai', 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('kv');
+          r.onsuccess = () => res(r.result);
+          r.onerror = () => rej(r.error);
+        } catch(e){ rej(e); }
+      });
+      return dbp;
+    }
+    return {
+      get(k){ return open().then(db => new Promise((res, rej) => {
+        const q = db.transaction('kv').objectStore('kv').get(k);
+        q.onsuccess = () => res(q.result === undefined ? null : q.result);
+        q.onerror = () => rej(q.error);
+      })); },
+      set(k, v){ return open().then(db => new Promise((res, rej) => {
+        const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k);
+        t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+      })); },
+      clear(){ return open().then(db => new Promise((res, rej) => {
+        const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').clear();
+        t.oncomplete = () => res(); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+      })); }
+    };
+  })();
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function toast(msg, ms){
+    const t = $('toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms || 3500);
+  }
+
+  // <<MD-REGION
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  // ---- Kod renklendirme ----
+  const KW = {
+    js:'async await break case catch class const continue debugger default delete do else enum export extends false finally for from function get if implements import in instanceof interface let new null of private protected public readonly return set static super switch this throw true try type typeof undefined var void while with yield as',
+    py:'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield self',
+    c:'abstract auto bool break byte case catch char chan class const continue data default defer do double else enum extern false final finally float fn for func go goto if impl implements import in int interface internal let long loop match mod mut namespace new nil null object override package private protected pub public readonly record ref return select short signed sizeof static string struct super switch template this throw throws trait true try type typedef union unsigned use using val var virtual void volatile where while',
+    sh:'if then else elif fi for while until do done case esac function in return exit export local readonly unset shift echo cd source',
+    sql:'select from where insert into values update set delete create table alter drop add column join left right inner outer full cross on group by order having limit offset as and or not null is in exists between like distinct union all case when then else end primary key foreign references index unique default constraint check view with count sum avg min max'
+  };
+  const kwRe = k => new RegExp('\\b(?:' + KW[k].split(' ').join('|') + ')\\b');
+  const HL = {
+    js: [['c', /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/], ['s', /"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|`(?:\\[\s\S]|[^`\\])*`?/],
+         ['n', /\b0x[\da-fA-F]+\b|\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/], ['k', kwRe('js')], ['f', /[A-Za-z_$][\w$]*(?=\s*\()/]],
+    py: [['c', /#[^\n]*/], ['s', /"""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/],
+         ['n', /\b\d+(?:\.\d+)?(?:[eE][+-]?\d+)?\b/], ['p', /@[A-Za-z_][\w.]*/], ['k', kwRe('py')], ['f', /[A-Za-z_][\w]*(?=\s*\()/]],
+    c:  [['c', /\/\/[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/], ['s', /"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/],
+         ['k', /#\s*(?:include|define|if|ifdef|ifndef|endif|else|pragma|import)\b[^\n]*/], ['n', /\b0x[\da-fA-F]+\b|\b\d+(?:\.\d+)?(?:[eEfFlLuU]+)?\b/],
+         ['k', kwRe('c')], ['f', /[A-Za-z_][\w]*(?=\s*\()/]],
+    sh: [['c', /(?:^|\s)#[^\n]*/], ['s', /"(?:\\.|[^"\\])*"?|'[^']*'?/], ['p', /\$(?:\{[^}\n]*\}?|[A-Za-z_]\w*|[@#?*$!0-9-])/],
+         ['n', /\b\d+\b/], ['k', kwRe('sh')]],
+    sql:[['c', /--[^\n]*|\/\*[\s\S]*?(?:\*\/|$)/], ['s', /'(?:''|[^'])*'?/], ['n', /\b\d+(?:\.\d+)?\b/], ['k', kwRe('sql')]],
+    css:[['c', /\/\*[\s\S]*?(?:\*\/|$)/], ['s', /"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/], ['n', /#[\da-fA-F]{3,8}\b/], ['k', /@[A-Za-z-]+/],
+         ['p', /[A-Za-z-]+(?=\s*:)/], ['w', /[A-Za-z_-][\w-]*/], ['n', /-?\d*\.?\d+(?:px|r?em|vh|vw|ms|s|deg|fr|%)?/]],
+    json:[['p', /"(?:\\.|[^"\\\n])*"(?=\s*:)/], ['s', /"(?:\\.|[^"\\\n])*"?/], ['n', /-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/], ['k', /\b(?:true|false|null)\b/]],
+    html:[['c', /<!\-\-[\s\S]*?(?:\-\->|$)/], ['t', /<\/?[A-Za-z][\w:-]*/], ['t', /\/?>/], ['s', /=\s*(?:"[^"]*"?|'[^']*'?)/], ['p', /[A-Za-z_:][\w:-]*(?=\s*=)/]]
+  };
+  const HLC = {};
+  const FAM = {js:'js',javascript:'js',jsx:'js',ts:'js',typescript:'js',tsx:'js',node:'js',mjs:'js',py:'py',python:'py',
+    html:'html',htm:'html',xml:'html',svg:'html',css:'css',scss:'css',json:'json',sh:'sh',bash:'sh',zsh:'sh',shell:'sh',sql:'sql',
+    java:'c',c:'c',cpp:'c','c++':'c',cs:'c','c#':'c',csharp:'c',go:'c',rust:'c',rs:'c',swift:'c',kotlin:'c',kt:'c',php:'c',dart:'c',h:'c'};
+  const RUN = {js:'js',javascript:'js',mjs:'js',html:'html',htm:'html',svg:'svg'};
+  const EXT = {javascript:'js',typescript:'ts',python:'py',bash:'sh',shell:'sh',zsh:'sh',csharp:'cs','c#':'cs','c++':'cpp',rust:'rs',kotlin:'kt',htm:'html',markdown:'md'};
+
+  function wrapLines(html){
+    return html.split('\n').map(l => '<span class="cl">' + l + '</span>').join('\n');
+  }
+  function hl(code, fam){
+    code = String(code).replace(/\r\n?/g, '\n');
+    const rules = HL[fam];
+    if (!rules || code.length > 30000) return wrapLines(esc(code));
+    let re = HLC[fam];
+    if (!re) re = HLC[fam] = new RegExp(rules.map(r => '(' + r[1].source + ')').join('|'), fam === 'sql' ? 'gi' : 'g');
+    re.lastIndex = 0;
+    let out = '', last = 0, m;
+    while ((m = re.exec(code))){
+      if (m[0] === ''){ re.lastIndex++; continue; }
+      let i = 1; while (m[i] === undefined) i++;
+      out += esc(code.slice(last, m.index));
+      const cls = rules[i - 1][0];
+      out += cls === 'w' ? esc(m[0]) : m[0].split('\n').map(p => '<span class="t-' + cls + '">' + esc(p) + '</span>').join('\n');
+      last = re.lastIndex;
+    }
+    out += esc(code.slice(last));
+    return wrapLines(out);
+  }
+  function codeBlock(langRaw, code){
+    const lang = String(langRaw || '').toLowerCase();
+    const fam = has(FAM, lang) ? FAM[lang] : '';
+    const run = S.codeRun && has(RUN, lang) ? RUN[lang] : '';
+    const body = fam ? hl(code, fam) : wrapLines(esc(String(code).replace(/\r\n?/g, '\n')));
+    return '<div class="code" data-lang="' + esc(lang) + '"><div class="code-h"><span class="lang">' + esc(langRaw || 'kod') + '</span>'
+      + (run ? '<button type="button" class="x" data-a="run">' + (run === 'js' ? 'Çalıştır' : 'Önizle') + '</button>' : '')
+      + '<button type="button" class="x" data-a="dl">İndir</button><button type="button" class="x" data-a="copy">Kopyala</button></div>'
+      + '<pre><code>' + body + '</code></pre></div>';
+  }
+
+  // ---- Markdown (güvenli, küçük) ----
+  function inline(s){
+    return s.split(/(`[^`\n]+`)/).map((p, i) => i % 2 ? '<code>' + p.slice(1, -1) + '</code>' : p
+      .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+      .replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')).join('');
+  }
+  function cells(l){ return l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()); }
+  function mdText(src){
+    const lines = src.split('\n');
+    let out = '', prevBlock = true;
+    const push = (h, block) => { if (!block && !prevBlock) out += '\n'; out += h; prevBlock = block; };
+    for (let i = 0; i < lines.length; i++){
+      const ln = lines[i];
+      if (/^\s*\|.+\|\s*$/.test(ln) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1])){
+        const head = cells(ln), rows = [];
+        i += 2;
+        while (i < lines.length && /^\s*\|.+\|\s*$/.test(lines[i])){ rows.push(cells(lines[i])); i++; }
+        i--;
+        push('<div class="tw"><table><thead><tr>' + head.map(c => '<th>' + inline(esc(c)) + '</th>').join('') + '</tr></thead><tbody>'
+          + rows.map(r => '<tr>' + r.map(c => '<td>' + inline(esc(c)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>', true);
+        continue;
+      }
+      let m;
+      if ((m = /^#{1,6}\s+(.+)$/.exec(ln))) push('<div class="h">' + inline(esc(m[1])) + '</div>', true);
+      else if (/^\s*(?:---+|\*\*\*+)\s*$/.test(ln)) push('<hr>', true);
+      else if ((m = /^>\s?(.*)$/.exec(ln))) push('<blockquote>' + inline(esc(m[1])) + '</blockquote>', true);
+      else if ((m = /^(\s*)[-*]\s+(.*)$/.exec(ln))) push(m[1] + '• ' + inline(esc(m[2])), false);
+      else push(inline(esc(ln)), false);
+    }
+    return out;
+  }
+  function md(text){
+    text = String(text).replace(/\r\n/g, '\n');
+    const re = /```([^\n`]*)\n([\s\S]*?)(?:```|$)/g;
+    let out = '', last = 0, m;
+    const seg = (a, b) => { let s = text.slice(a, b); if (a > 0) s = s.replace(/^\n/, ''); return s.replace(/\n$/, ''); };
+    while ((m = re.exec(text))){
+      const s = seg(last, m.index); if (s) out += mdText(s);
+      out += codeBlock(m[1].trim().split(/\s+/)[0] || '', m[2].replace(/\n$/, ''));
+      last = re.lastIndex;
+      if (m[0] === '') re.lastIndex++;
+    }
+    const tail = seg(last, text.length); if (tail) out += mdText(tail);
+    return out;
+  }
+  // MD-REGION>>
+
+  const APPS = {
+    spotify:['spotify://','Spotify'], youtube:['youtube://','YouTube'], maps:['maps://','Haritalar'],
+    mail:['message://','Mail'], notes:['mobilenotes://','Notlar'], whatsapp:['whatsapp://','WhatsApp'],
+    instagram:['instagram://','Instagram'], messages:['sms:','Mesajlar'], facetime:['facetime://','FaceTime'],
+    music:['music://','Müzik'], photos:['photos-redirect://','Fotoğraflar'], calendar:['calshow://','Takvim'],
+    reminders:['x-apple-reminderkit://','Anımsatıcılar'], shortcuts:['shortcuts://','Kestirmeler'],
+    files:['shareddocuments://','Dosyalar'], appstore:['itms-apps://','App Store'],
+    telegram:['tg://','Telegram'], netflix:['nflx://','Netflix'], x:['twitter://','X']
+  };
+  const ACCENTS = {cyan:'#5CE1FF', violet:'#B79CFF', green:'#5CFFB0', pink:'#FF8FC8'};
+  const THEMES = {
+    navy:{v:'#050B14', g:'#0b2036', l:'#17324d', p:'#0A1626'},
+    oled:{v:'#000000', g:'#0a0f14', l:'#1d2a36', p:'#0a0f14'},
+    slate:{v:'#0d1117', g:'#1b2230', l:'#2b3647', p:'#141a24'}
+  };
+  const CARDS = [['clock','Saat'],['weather','Hava durumu'],['reminders','Hatırlatmalar'],['timers','Sayaçlar'],['memory',"AurixAI'nın bildikleri"]];
+  const DEF_CHIPS = ['Saat kaç?','Hava nasıl olacak?',"Yarın sabah 9'da toplantıyı hatırlat",'10 dakika sayaç kur',"Spotify'ı aç"];
+  const IMG_HINTS = ['Bunu anlat','Yazıları oku','Türkçeye çevir','Bu kod ya da hata ne diyor?','Nesneleri say'];
+
+  // ---- Durum ----
+  let city = store('aurix.city');
+  if (!(city && typeof city.lat === 'number' && typeof city.lon === 'number' && typeof city.name === 'string')) city = {name:'İstanbul', lat:41.01, lon:28.98};
+  const arr = k => { const v = store(k); return Array.isArray(v) ? v : []; };
+  let memory = arr('aurix.memory').filter(x => typeof x === 'string');
+  let timers = arr('aurix.timers').filter(t => t && typeof t.end === 'number');
+  let reminders = arr('aurix.reminders').filter(r => r && typeof r.at === 'number' && typeof r.text === 'string');
+  let chats = [];
+  let curId = store('aurix.current') || null;
+  let speakOn = store('aurix.speak') === true;
+  let wxText = '', lastVoice = false, busy = false, ready = false, idbOk = true;
+  let pending = [], lastPayload = null;
+
+  const S = {name:'', callMe:'', about:'', tone:'samimi', instructions:'', replyLen:'auto', lang:'tr', emoji:true, depth:'dengeli',
+    gender:'female', voice:'', rate:1, pitch:1.1, autoListen:false,
+    avatar:true, accent:'cyan', customAccent:'', theme:'navy', fontSize:16, enterSend:true,
+    cards:{clock:true, weather:true, reminders:true, timers:true, memory:true}, chips:DEF_CHIPS.slice(), snooze:10,
+    codeMode:false, codeLang:'auto', codeExplain:'kisa', codeFs:14, codeWrap:true, codeLines:false, codeRun:true,
+    imgMax:1568, imgHints:true, camFacing:'environment'};
+  (function(){
+    const s = store('aurix.settings');
+    if (!s || typeof s !== 'object') return;
+    for (const k in S){
+      if (!(k in s)) continue;
+      if (k === 'cards'){ if (s.cards && typeof s.cards === 'object') Object.assign(S.cards, s.cards); }
+      else if (k === 'chips'){ if (Array.isArray(s.chips)) S.chips = s.chips.filter(x => typeof x === 'string').slice(0, 10); }
+      else if (typeof s[k] === typeof S[k]) S[k] = s[k];
+    }
+  })();
+  function saveSettings(){ store('aurix.settings', S); }
+
+  const log = $('log'), input = $('input'), sendBtn = $('send'), card = $('chatcard');
+  function who(){ return (S.callMe || S.name || '').trim(); }
+
+  // ---- Saat ----
+  const CIRC = 867;
+  function tick(){
+    const d = new Date();
+    $('time').textContent = d.toLocaleTimeString('tr-TR', {hour:'2-digit', minute:'2-digit'});
+    $('date').textContent = d.toLocaleDateString('tr-TR', {weekday:'long', day:'numeric', month:'long'});
+    $('sec').setAttribute('stroke-dashoffset', String(CIRC - CIRC * (d.getSeconds() + d.getMilliseconds() / 1000) / 60));
+    checkReminders();
+    renderTimers(true);
+  }
+  function isoLocal(d){
+    let off = -d.getTimezoneOffset(); const sg = off >= 0 ? '+' : '-'; off = Math.abs(off);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds())
+      + sg + pad(Math.floor(off / 60)) + ':' + pad(off % 60);
+  }
+  function renderStatus(){
+    $('status').textContent = busy ? 'Düşünüyor...' : listening ? 'Dinliyorum...' : !navigator.onLine ? 'Çevrimdışı' : 'Hazır';
+  }
+
+  // ---- Bildirim ----
+  function notifState(){ return ('Notification' in window) ? Notification.permission : 'unsupported'; }
+  function notify(title, body){
+    if (notifState() !== 'granted') return;
+    const opts = {body:body, icon:'/icon.svg', badge:'/icon.svg', tag:'aurix-' + Date.now()};
+    const fallback = () => { try { new Notification(title, opts); } catch(e){} };
+    if ('serviceWorker' in navigator){
+      navigator.serviceWorker.getRegistration().then(reg => {
+        if (reg && reg.showNotification) return reg.showNotification(title, opts);
+        fallback();
+      }).catch(fallback);
+    } else fallback();
+  }
+  function renderNotif(){
+    const box = $('notif'); box.textContent = '';
+    const st = notifState();
+    const p = document.createElement('p'); p.className = 'muted';
+    if (st === 'granted'){
+      p.textContent = 'Bildirimler açık. Hatırlatma saati gelince uygulama açıkken veya arka plandayken bildirim gelir.';
+      box.appendChild(p);
+    } else if (st === 'default'){
+      p.textContent = 'Hatırlatma saati gelince bildirim gelmesi için izin ver.';
+      const b = document.createElement('button'); b.className = 'btn sm'; b.type = 'button'; b.textContent = 'Bildirimleri aç';
+      b.addEventListener('click', () => {
+        try {
+          const r = Notification.requestPermission(() => renderNotif());
+          if (r && r.then) r.then(renderNotif);
+        } catch(e){ renderNotif(); }
+      });
+      box.appendChild(p); box.appendChild(b);
+    } else if (st === 'denied'){
+      p.textContent = 'Bildirim izni kapalı. Tarayıcı veya cihaz ayarlarından bu site için bildirimlere izin ver.';
+      box.appendChild(p);
+    } else {
+      const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      p.textContent = ios
+        ? "iPad'de bildirim için siteyi Safari'de Paylaş > Ana Ekrana Ekle ile ekleyip uygulamayı ana ekrandan aç (iPadOS 16.4 veya üstü gerekir)."
+        : 'Bu tarayıcı bildirimleri desteklemiyor. Chrome veya Edge dene.';
+      box.appendChild(p);
+    }
+  }
+
+  // ---- Ses: dinleme ve konuşma ----
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null, listening = false, voices = [], spTok = 0;
+  const FEMALE = /yelda|filiz|seda|emel|ece\b|google t[uü]rk|female|kad[ıi]n|zira|aylin|siri|samantha|karen|moira|tessa|victoria|susan|allison|ava\b|serena/i;
+  const MALE = /cem\b|tolga|male\b|erkek|ahmet|mehmet|alex\b|daniel|fred\b|tom\b|oliver|aaron/i;
+  const LANGS = {tr:{rec:'tr-TR', re:/^tr/i}, en:{rec:'en-US', re:/^en/i}};
+  const LG = () => LANGS[S.lang] || LANGS.tr;
+  function loadVoices(){
+    try { voices = window.speechSynthesis.getVoices(); } catch(e){}
+    renderVoiceList();
+  }
+  function langVoices(){ return voices.filter(v => LG().re.test(v.lang)); }
+  function pickVoice(){
+    const tr = langVoices();
+    if (S.voice){ const f = voices.find(v => v.voiceURI === S.voice); if (f) return f; }
+    if (!tr.length) return null;
+    if (S.gender === 'female'){ const f = tr.find(v => FEMALE.test(v.name) && !MALE.test(v.name)); if (f) return f; }
+    if (S.gender === 'male'){ const f = tr.find(v => MALE.test(v.name)); if (f) return f; }
+    return tr[0];
+  }
+  if ('speechSynthesis' in window){ loadVoices(); window.speechSynthesis.onvoiceschanged = loadVoices; }
+  function unlockSpeech(){
+    try { if ('speechSynthesis' in window) window.speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch(e){}
+  }
+  function stopSpeak(){
+    spTok++;
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch(e){}
+    card.classList.remove('talk');
+  }
+  function speechChunks(t){
+    const parts = t.match(/[^.!?…]+[.!?…]*\s*/g) || [t];
+    const out = []; let cur = '';
+    parts.forEach(p => { if (cur && (cur + p).length > 200){ out.push(cur.trim()); cur = p; } else cur += p; });
+    if (cur.trim()) out.push(cur.trim());
+    const res = [];
+    out.forEach(s => { if (s.length > 260) (s.match(/.{1,240}(?:\s|$)/g) || [s]).forEach(x => res.push(x.trim())); else res.push(s); });
+    return res.filter(Boolean);
+  }
+  function speak(text){
+    if (!('speechSynthesis' in window)) return;
+    try {
+      stopSpeak();
+      const my = spTok;
+      const clean = String(text).replace(/```[\s\S]*?```/g, ' ').replace(/https?:\/\/\S+/g, ' ').replace(/[*_`#>~|]/g, '').replace(/\s+/g, ' ').trim();
+      const parts = speechChunks(clean);
+      if (!parts.length) return;
+      const v = pickVoice();
+      let i = 0;
+      const finish = () => {
+        card.classList.remove('talk');
+        if (S.autoListen && lastVoice && !listening && !busy && SR) setTimeout(() => { if (!listening && !busy) toggleMic(); }, 350);
+      };
+      const next = () => {
+        if (my !== spTok) return;
+        if (i >= parts.length){ finish(); return; }
+        const u = new SpeechSynthesisUtterance(parts[i++]);
+        u.lang = LG().rec; u.rate = S.rate; u.pitch = S.pitch;
+        if (v){ u.voice = v; u.lang = v.lang; }
+        u.onstart = () => { if (my === spTok) card.classList.add('talk'); };
+        u.onend = next;
+        u.onerror = () => { if (my === spTok) card.classList.remove('talk'); };
+        window.speechSynthesis.speak(u);
+      };
+      setTimeout(next, 50);
+    } catch(e){}
+  }
+  function renderSpeakBtn(){ $('speakbtn').textContent = 'Sesli yanıt: ' + (speakOn ? 'açık' : 'kapalı'); }
+  $('speakbtn').addEventListener('click', () => {
+    speakOn = !speakOn; store('aurix.speak', speakOn); renderSpeakBtn();
+    if (speakOn) unlockSpeech(); else stopSpeak();
+  });
+  $('stopbtn').addEventListener('click', stopSpeak);
+  function renderCodeBtn(){
+    $('codebtn').textContent = 'Kod modu: ' + (S.codeMode ? 'açık' : 'kapalı');
+    $('codebtn').classList.toggle('on', S.codeMode);
+  }
+  $('codebtn').addEventListener('click', () => {
+    S.codeMode = !S.codeMode; saveSettings(); renderCodeBtn();
+    if ($('s_codemode')) $('s_codemode').checked = S.codeMode;
+    toast(S.codeMode ? 'Kod asistanı modu açık.' : 'Kod asistanı modu kapalı.');
+  });
+
+  function updatePlaceholder(){
+    input.placeholder = listening ? 'Dinliyorum...' : (pending.length ? 'Eklenenler hakkında bir şey sor...' : "AurixAI'ya yaz");
+  }
+  function setMic(on){
+    listening = on;
+    $('mic').classList.toggle('on', on);
+    card.classList.toggle('listen', on);
+    updatePlaceholder(); renderStatus();
+  }
+  function toggleMic(){
+    if (!SR) return;
+    if (listening && rec){ rec.stop(); return; }
+    if (busy) return;
+    unlockAudio(); unlockSpeech(); stopSpeak();
+    try {
+      rec = new SR(); rec.lang = LG().rec; rec.interimResults = true; rec.continuous = false;
+      rec.onresult = e => {
+        let t = ''; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        input.value = t; autoGrow();
+      };
+      rec.onerror = e => {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed')
+          addMsg('Mikrofon izni verilmedi. Tarayıcı veya cihaz ayarlarından bu site için mikrofona izin ver.', 'sys');
+      };
+      rec.onend = () => {
+        setMic(false);
+        const t = input.value.trim();
+        if (t && !busy){ input.value = ''; autoGrow(); ask(t, true, takePending()); }
+      };
+      rec.start(); setMic(true);
+    } catch(e){ setMic(false); }
+  }
+  if (!SR) $('mic').style.display = 'none';
+  $('mic').addEventListener('click', toggleMic);
+
+  let actx = null;
+  function unlockAudio(){
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch(e){}
+  }
+  function beep(){
+    if (!actx) return;
+    try {
+      for (let i = 0; i < 3; i++){
+        const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + i * 0.35;
+        o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+        o.start(t); o.stop(t + 0.3);
+      }
+    } catch(e){}
+  }
+
+  // ---- Hava durumu ----
+  const ICON = {
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    cloud:'<path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 9.5a4.2 4.2 0 0 1 0 8.5z"/>',
+    rain:'<path d="M7 14a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 5.5a4.2 4.2 0 0 1 0 8.5z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+    snow:'<path d="M7 14a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 5.5a4.2 4.2 0 0 1 0 8.5z"/><path d="M8 18h.01M12 20h.01M16 18h.01"/>',
+    storm:'<path d="M7 14a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 5.5a4.2 4.2 0 0 1 0 8.5z"/><path d="M12 14l-2 4h3l-2 4"/>',
+    fog:'<path d="M4 9h16M6 13h12M4 17h16"/>'
+  };
+  function kind(c){
+    if (c === 0 || c === 1) return 'sun';
+    if (c === 2 || c === 3) return 'cloud';
+    if (c === 45 || c === 48) return 'fog';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+    if (c >= 95) return 'storm';
+    return 'rain';
+  }
+  function icon(c){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[kind(c)] + '</svg>';
+  }
+  const WX = {0:'Açık',1:'Çoğunlukla açık',2:'Parçalı bulutlu',3:'Kapalı',45:'Sisli',48:'Kırağılı sis',
+    51:'Hafif çisenti',53:'Çisenti',55:'Yoğun çisenti',56:'Donan çisenti',57:'Yoğun donan çisenti',
+    61:'Hafif yağmur',63:'Yağmurlu',65:'Şiddetli yağmur',66:'Donan yağmur',67:'Şiddetli donan yağmur',
+    71:'Hafif kar',73:'Karlı',75:'Yoğun kar',77:'Kar taneleri',80:'Sağanak',81:'Sağanak',82:'Şiddetli sağanak',
+    85:'Kar sağanağı',86:'Yoğun kar sağanağı',95:'Gök gürültülü fırtına',96:'Dolu',99:'Şiddetli dolu'};
+
+  function weather(){
+    $('wxcity').textContent = 'Hava durumu, ' + city.name;
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + city.lat + '&longitude=' + city.lon
+      + '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m'
+      + '&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto';
+    fetch(url).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+      const c = j.current, dl = j.daily, desc = WX[c.weather_code] || 'Hava durumu';
+      $('wxicon').innerHTML = icon(c.weather_code);
+      $('temp').textContent = Math.round(c.temperature_2m) + '°';
+      $('wxdesc').textContent = desc;
+      $('wxsub').textContent = 'Hissedilen ' + Math.round(c.apparent_temperature) + '°, nem %' + c.relative_humidity_2m
+        + ', rüzgâr ' + Math.round(c.wind_speed_10m) + ' km/sa';
+      const fc = $('fc'); fc.textContent = '';
+      const days = [];
+      for (let i = 0; i < dl.time.length; i++){
+        const d = new Date(dl.time[i] + 'T12:00:00');
+        const nm = i === 0 ? 'Bugün' : d.toLocaleDateString('tr-TR', {weekday:'short'});
+        const cell = document.createElement('div');
+        cell.appendChild(document.createTextNode(nm));
+        const ic = document.createElement('span'); ic.innerHTML = icon(dl.weather_code[i]); cell.appendChild(ic);
+        const b = document.createElement('b'); b.textContent = Math.round(dl.temperature_2m_max[i]) + '° / ' + Math.round(dl.temperature_2m_min[i]) + '°';
+        cell.appendChild(b); fc.appendChild(cell);
+        days.push(nm + ' ' + Math.round(dl.temperature_2m_max[i]) + '/' + Math.round(dl.temperature_2m_min[i]) + '° ' + (WX[dl.weather_code[i]] || ''));
+      }
+      wxText = city.name + ': şu an ' + Math.round(c.temperature_2m) + '°, ' + desc + ', hissedilen ' + Math.round(c.apparent_temperature)
+        + '°, nem %' + c.relative_humidity_2m + ', rüzgâr ' + Math.round(c.wind_speed_10m) + ' km/sa. Tahmin: ' + days.join('; ');
+    }).catch(() => {
+      $('wxdesc').textContent = 'Hava durumu alınamadı';
+      $('wxsub').textContent = 'Bağlantını kontrol et, 15 dakikada bir yeniden denenir.';
+      wxText = '';
+    });
+  }
+  function setCity(name){
+    return fetch('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=1&language=tr')
+      .then(r => r.json()).then(j => {
+        if (!j.results || !j.results.length){ toast('"' + name + '" şehrini bulamadım.'); return; }
+        const p = j.results[0];
+        city = {name:p.name, lat:p.latitude, lon:p.longitude};
+        store('aurix.city', city); weather(); $('s_city').value = city.name;
+      }).catch(() => toast('Şehir araması şu an çalışmıyor.'));
+  }
+  function useLocation(){
+    if (!navigator.geolocation){ toast('Bu cihaz konum özelliğini desteklemiyor.'); return; }
+    toast('Konum alınıyor...');
+    navigator.geolocation.getCurrentPosition(p => {
+      city = {name:'Konumum', lat:+p.coords.latitude.toFixed(3), lon:+p.coords.longitude.toFixed(3)};
+      store('aurix.city', city); weather(); $('s_city').value = city.name; toast('Konumun kullanılıyor.');
+    }, () => toast('Konum izni verilmedi. Cihaz ayarlarından bu site için konuma izin ver.'), {timeout:10000, maximumAge:600000});
+  }
+
+  // ---- Sayaçlar ----
+  function fmt(s){
+    const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return (h ? h + ':' : '') + pad(m) + ':' + pad(x);
+  }
+  let timerSig = '';
+  function renderTimers(light){
+    const now = Date.now(); let changed = false;
+    timers = timers.filter(t => {
+      if (t.end <= now){
+        changed = true;
+        addMsg('Süre doldu: ' + t.label, 'sys'); beep(); notify('Süre doldu', t.label);
+        if (speakOn) speak('Süre doldu: ' + t.label);
+        return false;
+      }
+      return true;
+    });
+    if (changed) store('aurix.timers', timers);
+    const sig = timers.map(t => t.id).join(',');
+    const ul = $('timers');
+    $('notimer').style.display = timers.length ? 'none' : '';
+    if (light && sig === timerSig){
+      const spans = ul.querySelectorAll('.cd');
+      for (let i = 0; i < spans.length; i++) spans[i].textContent = fmt(Math.max(0, Math.round((timers[i].end - now) / 1000)));
+      return;
+    }
+    timerSig = sig; ul.textContent = '';
+    timers.forEach(t => {
+      const li = document.createElement('li');
+      const l = document.createElement('span'); l.className = 't'; l.textContent = t.label;
+      const c = document.createElement('span'); c.className = 'cd'; c.textContent = fmt(Math.max(0, Math.round((t.end - now) / 1000)));
+      const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = 'İptal';
+      x.setAttribute('aria-label', 'Sayacı iptal et: ' + t.label);
+      x.addEventListener('click', () => { timers = timers.filter(q => q.id !== t.id); store('aurix.timers', timers); renderTimers(); });
+      li.appendChild(l); li.appendChild(c); li.appendChild(x); ul.appendChild(li);
+    });
+  }
+  function addTimer(sec, label){
+    sec = Number(sec);
+    if (!(sec > 0)) return;
+    timers.push({id:uid(), label:String(label || 'Sayaç'), end:Date.now() + sec * 1000});
+    store('aurix.timers', timers); renderTimers();
+  }
+
+  // ---- Hatırlatmalar ----
+  function fmtAt(ts){
+    const d = new Date(ts), n = new Date();
+    const day0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+    const diff = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() - day0) / 86400000);
+    const hm = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    if (diff === 0) return 'Bugün ' + hm;
+    if (diff === 1) return 'Yarın ' + hm;
+    return d.toLocaleDateString('tr-TR', {day:'numeric', month:'long'}) + ' ' + hm;
+  }
+  const REP = {daily:'Her gün', weekdays:'Hafta içi her gün', weekly:'Her hafta', monthly:'Her ay'};
+  function nextOccur(ts, repeat, now){
+    const o = new Date(ts); let n = new Date(ts), guard = 0;
+    while (n.getTime() <= now && guard++ < 5000){
+      if (repeat === 'monthly'){
+        const y = n.getFullYear(), m = n.getMonth() + 1;
+        const dim = new Date(y, m + 1, 0).getDate();
+        n = new Date(y, m, Math.min(o.getDate(), dim), o.getHours(), o.getMinutes());
+      } else {
+        n = new Date(n.getFullYear(), n.getMonth(), n.getDate() + (repeat === 'weekly' ? 7 : 1), o.getHours(), o.getMinutes());
+        if (repeat === 'weekdays') while (n.getDay() === 0 || n.getDay() === 6) n.setDate(n.getDate() + 1);
+      }
+    }
+    return n.getTime();
+  }
+  function renderReminders(){
+    reminders.sort((a, b) => a.at - b.at);
+    const ul = $('rems'); ul.textContent = '';
+    $('norem').style.display = reminders.length ? 'none' : '';
+    reminders.forEach(r => {
+      const li = document.createElement('li');
+      const t = document.createElement('span'); t.className = 't'; t.textContent = r.text;
+      const s = document.createElement('small'); s.textContent = fmtAt(r.at) + (r.repeat && has(REP, r.repeat) ? ' · ' + REP[r.repeat] : ''); t.appendChild(s);
+      const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = 'İptal';
+      x.setAttribute('aria-label', 'Hatırlatmayı iptal et: ' + r.text);
+      x.addEventListener('click', () => { reminders = reminders.filter(q => q.id !== r.id); store('aurix.reminders', reminders); renderReminders(); });
+      li.appendChild(t); li.appendChild(x); ul.appendChild(li);
+    });
+  }
+  function addReminder(text, atStr, repeat){
+    const ts = new Date(atStr).getTime();
+    if (isNaN(ts)){ addMsg('Hatırlatma zamanını anlayamadım, tekrar söyler misin?', 'sys'); return; }
+    if (ts <= Date.now()){ addMsg('Bu zaman geçmiş görünüyor, hatırlatma kurulmadı. Yeni bir zaman söyle.', 'sys'); return; }
+    reminders.push({id:uid(), text:String(text || 'Hatırlatma'), at:ts, repeat:(typeof repeat === 'string' && has(REP, repeat)) ? repeat : null});
+    store('aurix.reminders', reminders); renderReminders();
+    if (notifState() !== 'granted') addMsg('Bildirim gelmesi için soldaki Hatırlatmalar kartından bildirimleri aç.', 'sys');
+  }
+  function checkReminders(){
+    const now = Date.now(), due = [];
+    reminders = reminders.filter(r => { if (r.at <= now){ due.push(r); return false; } return true; });
+    if (!due.length) return;
+    due.forEach(r => {
+      if (r.repeat) reminders.push({id:uid(), text:r.text, at:nextOccur(r.at, r.repeat, now), repeat:r.repeat});
+    });
+    store('aurix.reminders', reminders); renderReminders();
+    due.forEach(r => {
+      const late = now - r.at > 120000;
+      const title = late ? 'Kaçırılan hatırlatma' : 'Hatırlatma';
+      const m = addMsg(title + ': ' + r.text + (late ? ' (' + fmtAt(r.at) + ')' : ''), 'sys');
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = S.snooze + ' dk ertele';
+      b.addEventListener('click', () => { b.disabled = true; addReminder(r.text, Date.now() + S.snooze * 60000); });
+      m.appendChild(b);
+      beep(); notify(title, r.text);
+      if (speakOn && !late) speak('Hatırlatma: ' + r.text);
+    });
+  }
+
+  // ---- AurixAI'nın bildikleri ----
+  function renderMem(){
+    const ul = $('mem'); ul.textContent = '';
+    $('nomem').style.display = memory.length ? 'none' : '';
+    memory.forEach((m, i) => {
+      const li = document.createElement('li');
+      const t = document.createElement('span'); t.className = 't'; t.textContent = m;
+      const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = 'Sil';
+      x.setAttribute('aria-label', 'Bu bilgiyi sil: ' + m);
+      x.addEventListener('click', () => { memory.splice(i, 1); store('aurix.memory', memory); renderMem(); });
+      li.appendChild(t); li.appendChild(x); ul.appendChild(li);
+    });
+  }
+
+  // ---- Mesajlar ----
+  function copyText(t, b){
+    const done = () => {
+      if (!b) return;
+      const o = b.textContent; b.textContent = 'Kopyalandı';
+      setTimeout(() => { b.textContent = o; }, 1500);
+    };
+    function fallback(){
+      try {
+        const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
+      } catch(e){}
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fallback);
+    else fallback();
+  }
+  function actBtn(box, label, fn, cls){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'x' + (cls ? ' ' + cls : ''); b.textContent = label;
+    b.addEventListener('click', () => fn(b)); box.appendChild(b); return b;
+  }
+  function setAi(el, text, o){
+    el.innerHTML = md(text);
+    const acts = document.createElement('div'); acts.className = 'acts';
+    actBtn(acts, 'Kopyala', b => copyText(text, b));
+    actBtn(acts, 'Dinle', () => { unlockSpeech(); speak(text); });
+    if (o && o.last) actBtn(acts, 'Yeniden oluştur', regen, 'regen');
+    el.appendChild(acts);
+  }
+  function addMsg(text, cls){
+    const m = document.createElement('div');
+    m.className = 'msg ' + cls;
+    m.textContent = text;
+    log.appendChild(m); log.scrollTop = log.scrollHeight;
+    return m;
+  }
+  function addUser(m, i){
+    const el = document.createElement('div'); el.className = 'msg me';
+    if (m.thumbs && m.thumbs.length){
+      const t = document.createElement('div'); t.className = 'ths';
+      m.thumbs.filter(u => typeof u === 'string' && /^data:image\//.test(u)).forEach(u => {
+        const im = document.createElement('img'); im.className = 'th'; im.src = u; im.alt = 'Gönderilen fotoğraf'; t.appendChild(im);
+      });
+      el.appendChild(t);
+    }
+    el.appendChild(document.createTextNode(m.view || m.content));
+    const a = document.createElement('div'); a.className = 'acts';
+    actBtn(a, 'Düzenle', () => editMsg(i));
+    el.appendChild(a);
+    log.appendChild(el); log.scrollTop = log.scrollHeight;
+    return el;
+  }
+  function greet(){
+    const h = new Date().getHours(), n = who();
+    const g = S.lang === 'en'
+      ? (h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening')
+      : (h < 5 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar');
+    addMsg(g + (n ? ' ' + n : '') + (S.lang === 'en'
+      ? ', I am AurixAI. Ask me anything, show me a photo, have me write code, set reminders and timers, or open apps.'
+      : ', ben AurixAI. Soru sorabilir, fotoğraf gösterebilir, kod yazdırabilir, sesle konuşabilir, hatırlatma ve sayaç kurdurabilir, uygulama açtırabilir ve bir şeyleri aklımda tutmamı isteyebilirsin.'), 'ai');
+  }
+
+  // ---- Sohbet geçmişi ----
+  function cur(){ return chats.find(c => c.id === curId) || null; }
+  function byId(id){ return chats.find(c => c.id === id) || null; }
+  function ensureChat(){
+    let c = cur();
+    if (!c){ c = {id:uid(), title:'Yeni sohbet', msgs:[], t:Date.now()}; chats.unshift(c); curId = c.id; store('aurix.current', curId); }
+    return c;
+  }
+  function saveChats(){
+    chats.forEach(c => { if (c.msgs.length > 100) c.msgs = c.msgs.slice(-100); });
+    chats = chats.filter(c => c.msgs.length || c.id === curId);
+    chats.sort((a, b) => b.t - a.t);
+    chats = chats.slice(0, 50);
+    if (idbOk){
+      DB.set('chats', chats).catch(() => {
+        idbOk = false;
+        if (store('aurix.chats', chats) === null) toast('Sohbetler kaydedilemedi. Depolama dolu olabilir; yedek al.', 7000);
+      });
+    } else if (store('aurix.chats', chats) === null) toast('Sohbetler kaydedilemedi. Depolama dolu olabilir; yedek al.', 7000);
+  }
+  async function loadChats(){
+    try {
+      let c = await DB.get('chats');
+      if (!c){
+        const old = store('aurix.chats');
+        if (Array.isArray(old) && old.length){
+          c = old; await DB.set('chats', c);
+          try { localStorage.removeItem('aurix.chats'); } catch(e){}
+        }
+      }
+      chats = Array.isArray(c) ? c : [];
+    } catch(e){
+      idbOk = false;
+      const old = store('aurix.chats'); chats = Array.isArray(old) ? old : [];
+    }
+    chats = chats.filter(c => c && typeof c.id === 'string' && Array.isArray(c.msgs));
+  }
+  function renderChat(){
+    log.textContent = '';
+    const c = cur();
+    if (!c || !c.msgs.length){ greet(); return; }
+    const start = Math.max(0, c.msgs.length - 60);
+    c.msgs.slice(start).forEach((m, j) => {
+      const i = start + j;
+      if (m.role === 'user') addUser(m, i);
+      else setAi(addMsg('', 'ai'), m.content, {last:i === c.msgs.length - 1});
+    });
+  }
+  function newChat(){
+    stopSpeak();
+    const c = cur();
+    if (c && !c.msgs.length){ renderChat(); closeDrawers(); input.focus(); return; }
+    curId = null; store('aurix.current', null);
+    renderChat(); closeDrawers(); input.focus();
+  }
+  function switchChat(id){
+    curId = id; store('aurix.current', id); stopSpeak();
+    renderChat(); closeDrawers();
+  }
+  function deleteChat(id){
+    chats = chats.filter(c => c.id !== id);
+    if (curId === id){ curId = null; store('aurix.current', null); renderChat(); }
+    saveChats(); renderDrawer();
+  }
+  function fmtChatDate(ts){
+    const d = new Date(ts);
+    return d.toLocaleDateString('tr-TR', {day:'numeric', month:'long'}) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function renderDrawer(){
+    const ul = $('chatlist'); ul.textContent = '';
+    const list = chats.filter(c => c.msgs.length);
+    $('nochats').style.display = list.length ? 'none' : '';
+    list.forEach(c => {
+      const li = document.createElement('li'); if (c.id === curId) li.className = 'on';
+      const b = document.createElement('button'); b.className = 'pick'; b.type = 'button'; b.textContent = c.title;
+      const s = document.createElement('small'); s.textContent = fmtChatDate(c.t); b.appendChild(s);
+      b.addEventListener('click', () => switchChat(c.id));
+      const x = document.createElement('button'); x.className = 'x'; x.type = 'button'; x.textContent = 'Sil';
+      x.setAttribute('aria-label', 'Sohbeti sil: ' + c.title);
+      x.addEventListener('click', () => deleteChat(c.id));
+      li.appendChild(b); li.appendChild(x); ul.appendChild(li);
+    });
+  }
+  let lastFocus = null;
+  function closeDrawers(){
+    const was = $('drawer').classList.contains('open') || $('sdrawer').classList.contains('open');
+    $('drawer').classList.remove('open'); $('sdrawer').classList.remove('open');
+    if (was && lastFocus && lastFocus.focus){ try { lastFocus.focus(); } catch(e){} }
+  }
+  function openDrawer(){ lastFocus = document.activeElement; closeDrawers(); lastFocus = document.activeElement; renderDrawer(); $('drawer').classList.add('open'); $('closedrawer').focus(); }
+  function openSettings(){
+    const f = document.activeElement; closeDrawers(); lastFocus = f;
+    fillSettings(); $('sdrawer').classList.add('open'); $('sdrawer').scrollTop = 0; $('closesettings').focus();
+    renderStorageInfo();
+  }
+  $('chats').addEventListener('click', openDrawer);
+  $('closedrawer').addEventListener('click', closeDrawers);
+  $('closesettings').addEventListener('click', closeDrawers);
+  $('settingsbtn').addEventListener('click', openSettings);
+  $('newchat').addEventListener('click', newChat);
+
+  // ---- Ayarlar ----
+  function onColor(hex){
+    const n = parseInt(hex.slice(1), 16), r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#03121d' : '#ffffff';
+  }
+  function applySettings(){
+    const th = THEMES[S.theme] || THEMES.navy, root = document.documentElement.style;
+    const acc = /^#[0-9a-f]{6}$/i.test(S.customAccent) ? S.customAccent : (ACCENTS[S.accent] || ACCENTS.cyan);
+    root.setProperty('--cyan', acc); root.setProperty('--onacc', onColor(acc));
+    root.setProperty('--void', th.v); root.setProperty('--g', th.g); root.setProperty('--line', th.l); root.setProperty('--panel', th.p);
+    root.setProperty('--fs', S.fontSize + 'px'); root.setProperty('--cfs', S.codeFs + 'px');
+    const mt = document.querySelector('meta[name=theme-color]'); if (mt) mt.setAttribute('content', th.v);
+    $('stage').classList.toggle('off', !S.avatar);
+    card.classList.toggle('wrapcode', S.codeWrap); card.classList.toggle('nolines', !S.codeLines);
+    let any = false;
+    CARDS.forEach(c => { const on = S.cards[c[0]] !== false; $('c_' + c[0]).style.display = on ? '' : 'none'; if (on) any = true; });
+    document.querySelector('.app').classList.toggle('noleft', !any);
+    renderCodeBtn(); renderChips(); updatePlaceholder();
+  }
+  function renderVoiceList(){
+    const sel = $('s_voice'); if (!sel) return;
+    const tr = langVoices();
+    sel.textContent = '';
+    const o = document.createElement('option'); o.value = ''; o.textContent = 'Otomatik'; sel.appendChild(o);
+    tr.forEach(v => {
+      const op = document.createElement('option'); op.value = v.voiceURI; op.textContent = v.name + ' (' + v.lang + ')'; sel.appendChild(op);
+    });
+    sel.value = S.voice || '';
+    if (sel.value !== (S.voice || '')) sel.value = '';
+    $('s_voicehint').textContent = tr.length
+      ? 'Kadın/erkek bilgisini cihazlar vermiyor; "Otomatik" isimden tahmin eder. Beğenmezsen listeden başka ses seç.'
+      : 'Bu cihazda seçili dilde ses bulunamadı. iPad/iPhone: Ayarlar > Erişilebilirlik > Sesli İçerik > Sesler bölümünden ses indirebilirsin.';
+  }
+  function renderSwatches(){
+    const box = $('s_accent'); box.textContent = '';
+    Object.keys(ACCENTS).forEach(k => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'swatch' + (!S.customAccent && S.accent === k ? ' on' : '');
+      b.style.background = ACCENTS[k]; b.setAttribute('aria-label', 'Renk: ' + k);
+      b.addEventListener('click', () => { S.accent = k; S.customAccent = ''; saveSettings(); applySettings(); renderSwatches(); $('s_color').value = ACCENTS[k]; });
+      box.appendChild(b);
+    });
+  }
+  function renderCardToggles(){
+    const box = $('s_cards'); box.textContent = '';
+    CARDS.forEach(c => {
+      const l = document.createElement('label'); l.className = 'sw';
+      const sp = document.createElement('span'); sp.textContent = c[1];
+      const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = S.cards[c[0]] !== false;
+      cb.addEventListener('change', () => { S.cards[c[0]] = cb.checked; saveSettings(); applySettings(); });
+      l.appendChild(sp); l.appendChild(cb); box.appendChild(l);
+    });
+  }
+  function fillSettings(){
+    $('s_name').value = S.name; $('s_call').value = S.callMe; $('s_about').value = S.about;
+    $('s_tone').value = S.tone; $('s_len').value = S.replyLen; $('s_lang').value = S.lang; $('s_depth').value = S.depth;
+    $('s_emoji').checked = S.emoji; $('s_instr').value = S.instructions;
+    $('s_codemode').checked = S.codeMode; $('s_codelang').value = S.codeLang; $('s_codeexp').value = S.codeExplain;
+    $('s_codefs').value = S.codeFs; $('s_codefsv').textContent = S.codeFs + ' px';
+    $('s_codewrap').checked = S.codeWrap; $('s_codelines').checked = S.codeLines; $('s_coderun').checked = S.codeRun;
+    $('s_imgmax').value = String(S.imgMax); $('s_camface').value = S.camFacing; $('s_imghints').checked = S.imgHints;
+    $('s_gender').value = S.gender; $('s_rate').value = S.rate; $('s_pitch').value = S.pitch;
+    $('s_ratev').textContent = S.rate.toFixed(2) + '×'; $('s_pitchv').textContent = S.pitch.toFixed(2);
+    $('s_auto').checked = S.autoListen;
+    $('s_theme').value = S.theme; $('s_fs').value = S.fontSize; $('s_fsv').textContent = S.fontSize + ' px';
+    $('s_avatar').checked = S.avatar; $('s_enter').checked = S.enterSend;
+    $('s_color').value = /^#[0-9a-f]{6}$/i.test(S.customAccent) ? S.customAccent : (ACCENTS[S.accent] || ACCENTS.cyan);
+    $('s_chips').value = S.chips.join('\n');
+    $('s_city').value = city.name; $('s_snooze').value = String(S.snooze);
+    loadVoices(); renderSwatches(); renderCardToggles();
+  }
+  const bindText = (id, key) => $(id).addEventListener('input', function(){ S[key] = this.value; saveSettings(); });
+  const bindSel = (id, key, conv, after) => $(id).addEventListener('change', function(){ S[key] = conv ? conv(this.value) : this.value; saveSettings(); if (after) after(); });
+  const bindChk = (id, key, after) => $(id).addEventListener('change', function(){ S[key] = this.checked; saveSettings(); if (after) after(); });
+  const bindRange = (id, key, vid, f, after) => $(id).addEventListener('input', function(){ S[key] = parseFloat(this.value); $(vid).textContent = f(S[key]); saveSettings(); if (after) after(); });
+  bindText('s_name', 'name'); bindText('s_call', 'callMe'); bindText('s_about', 'about'); bindText('s_instr', 'instructions');
+  bindSel('s_tone', 'tone'); bindSel('s_len', 'replyLen'); bindSel('s_depth', 'depth');
+  bindSel('s_lang', 'lang', null, () => { S.voice = ''; saveSettings(); renderVoiceList(); stopSpeak(); });
+  bindChk('s_emoji', 'emoji');
+  bindChk('s_codemode', 'codeMode', renderCodeBtn); bindSel('s_codelang', 'codeLang'); bindSel('s_codeexp', 'codeExplain');
+  bindRange('s_codefs', 'codeFs', 's_codefsv', v => v + ' px', applySettings);
+  bindChk('s_codewrap', 'codeWrap', applySettings); bindChk('s_codelines', 'codeLines', applySettings);
+  bindChk('s_coderun', 'codeRun', () => renderChat());
+  bindSel('s_imgmax', 'imgMax', v => parseInt(v, 10)); bindSel('s_camface', 'camFacing'); bindChk('s_imghints', 'imgHints', renderChips);
+  bindSel('s_gender', 'gender', null, () => { S.voice = ''; saveSettings(); renderVoiceList(); });
+  bindSel('s_voice', 'voice');
+  bindRange('s_rate', 'rate', 's_ratev', v => v.toFixed(2) + '×'); bindRange('s_pitch', 'pitch', 's_pitchv', v => v.toFixed(2));
+  bindChk('s_auto', 'autoListen');
+  bindSel('s_theme', 'theme', null, applySettings);
+  bindRange('s_fs', 'fontSize', 's_fsv', v => v + ' px', applySettings);
+  bindChk('s_avatar', 'avatar', applySettings); bindChk('s_enter', 'enterSend');
+  bindSel('s_snooze', 'snooze', v => parseInt(v, 10));
+  $('s_color').addEventListener('input', function(){ S.customAccent = this.value; saveSettings(); applySettings(); renderSwatches(); });
+  $('s_colorreset').addEventListener('click', () => { S.customAccent = ''; S.accent = 'cyan'; saveSettings(); applySettings(); renderSwatches(); $('s_color').value = ACCENTS.cyan; });
+  $('s_chips').addEventListener('input', function(){
+    S.chips = this.value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 10); saveSettings(); renderChips();
+  });
+  $('s_chipsreset').addEventListener('click', () => { S.chips = DEF_CHIPS.slice(); $('s_chips').value = S.chips.join('\n'); saveSettings(); renderChips(); });
+  $('s_citybtn').addEventListener('click', () => { const v = $('s_city').value.trim(); if (v) setCity(v); });
+  $('s_geo').addEventListener('click', useLocation);
+  $('s_test').addEventListener('click', () => {
+    unlockSpeech();
+    speak(S.lang === 'en'
+      ? 'Hello' + (who() ? ' ' + who() : '') + ', I am AurixAI. Do you like my voice?'
+      : 'Merhaba' + (who() ? ' ' + who() : '') + ', ben AurixAI. Sesimi beğendin mi?');
+  });
+
+  // ---- Veriler: yedek, içe aktarma, sıfırlama ----
+  const KEYS = ['aurix.city','aurix.memory','aurix.timers','aurix.reminders','aurix.current','aurix.speak','aurix.settings'];
+  const isArr = (v, f) => Array.isArray(v) && v.every(f);
+  const VALID = {
+    'aurix.city': v => v && typeof v.name === 'string' && typeof v.lat === 'number' && typeof v.lon === 'number',
+    'aurix.memory': v => isArr(v, x => typeof x === 'string'),
+    'aurix.timers': v => isArr(v, t => t && typeof t.end === 'number' && typeof t.label === 'string'),
+    'aurix.reminders': v => isArr(v, r => r && typeof r.at === 'number' && typeof r.text === 'string'),
+    'aurix.chats': v => isArr(v, c => c && typeof c.id === 'string' && typeof c.t === 'number' && Array.isArray(c.msgs)
+      && c.msgs.every(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')),
+    'aurix.current': v => v === null || typeof v === 'string',
+    'aurix.speak': v => typeof v === 'boolean',
+    'aurix.settings': v => v && typeof v === 'object' && !Array.isArray(v)
+  };
+  async function renderStorageInfo(){
+    const el = $('s_storage'); let t = '';
+    try {
+      if (navigator.storage && navigator.storage.estimate){
+        const e = await navigator.storage.estimate();
+        t = 'Kullanılan: ' + (e.usage / 1048576).toFixed(1) + ' MB' + (e.quota ? ' / ' + Math.round(e.quota / 1048576) + ' MB' : '');
+      }
+      if (navigator.storage && navigator.storage.persisted){
+        const p = await navigator.storage.persisted();
+        t += (t ? ' · ' : '') + 'Kalıcı depolama: ' + (p ? 'açık' : 'kapalı');
+      }
+    } catch(e){}
+    el.textContent = t || 'Depolama bilgisi alınamadı.';
+  }
+  $('s_persist').addEventListener('click', () => {
+    if (!(navigator.storage && navigator.storage.persist)){ toast('Bu tarayıcı kalıcı depolamayı desteklemiyor.'); return; }
+    navigator.storage.persist().then(ok => { toast(ok ? 'Kalıcı depolama açıldı.' : 'Tarayıcı izin vermedi. Uygulamayı ana ekrana eklemek yardımcı olabilir.'); renderStorageInfo(); });
+  });
+  $('s_export').addEventListener('click', () => {
+    const data = {app:'AurixAI', version:3, exported:new Date().toISOString(), data:{}};
+    KEYS.forEach(k => { const v = store(k); if (v !== null) data.data[k] = v; });
+    data.data['aurix.chats'] = chats;
+    try {
+      const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'aurixai-yedek-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch(e){ toast('Yedek indirilemedi.'); }
+  });
+  $('s_import').addEventListener('click', () => $('s_file').click());
+  $('s_file').addEventListener('change', function(){
+    const f = this.files && this.files[0]; if (!f) return;
+    const fr = new FileReader();
+    fr.onload = async () => {
+      let j;
+      try {
+        j = JSON.parse(fr.result);
+        if (!j || j.app !== 'AurixAI' || !j.data || typeof j.data !== 'object') throw 0;
+        const bad = Object.keys(j.data).filter(k => has(VALID, k) && !VALID[k](j.data[k]));
+        if (bad.length) throw 0;
+      } catch(e){ alert('Bu dosya geçerli bir AurixAI yedeği değil.'); return; }
+      if (!confirm('Mevcut verilerin yedekteki verilerle değiştirilecek. Devam edilsin mi?')) return;
+      for (const k of Object.keys(j.data)){
+        if (!has(VALID, k)) continue;
+        if (k === 'aurix.chats'){ try { await DB.set('chats', j.data[k]); } catch(e){ store(k, j.data[k]); } }
+        else store(k, j.data[k]);
+      }
+      location.reload();
+    };
+    fr.readAsText(f); this.value = '';
+  });
+  $('s_resetsettings').addEventListener('click', () => {
+    if (!confirm('Tüm ayarlar varsayılana dönecek (sohbetler ve hatırlatmalar silinmez). Emin misin?')) return;
+    try { localStorage.removeItem('aurix.settings'); } catch(e){}
+    location.reload();
+  });
+  $('s_reset').addEventListener('click', () => {
+    if (!confirm('Tüm sohbetler, hatırlatmalar, sayaçlar, hafıza ve ayarlar silinecek. Emin misin?')) return;
+    try { Object.keys(localStorage).filter(k => k.indexOf('aurix.') === 0).forEach(k => localStorage.removeItem(k)); } catch(e){}
+    DB.clear().catch(() => {}).then(() => location.reload());
+  });
+
+  // ---- Ekler: fotoğraf, kamera, dosya ----
+  const TEXT_EXT = /\.(txt|md|json|csv|js|mjs|ts|jsx|tsx|py|html|css|java|c|h|cpp|cs|go|rs|rb|php|sh|sql|ya?ml|xml|swift|kt|log)$/i;
+  function loadImg(file){
+    return new Promise((res, rej) => {
+      const u = URL.createObjectURL(file), im = new Image();
+      im.onload = () => { URL.revokeObjectURL(u); res(im); };
+      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('Görsel okunamadı. JPEG veya PNG dene.')); };
+      im.src = u;
+    });
+  }
+  function scaleJpeg(src, w, h, max, q){
+    const sc = Math.min(1, max / Math.max(w, h)), cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch); x.drawImage(src, 0, 0, cw, ch);
+    return c.toDataURL('image/jpeg', q);
+  }
+  function addImageAtt(src, w, h){
+    if (pending.filter(p => p.kind === 'image').length >= 4) throw new Error('En fazla 4 fotoğraf ekleyebilirsin.');
+    let max = S.imgMax, url = scaleJpeg(src, w, h, max, 0.85);
+    while (url.length > 4.5e6 && max > 500){ max = Math.round(max * 0.75); url = scaleJpeg(src, w, h, max, 0.8); }
+    const thumb = scaleJpeg(src, w, h, 120, 0.7);
+    pending.push({kind:'image', id:uid(), data:url.slice(url.indexOf(',') + 1), thumb:thumb});
+    pendingChanged();
+  }
+  async function addTextFile(f){
+    if (f.size > 200 * 1024) throw new Error(f.name + ' çok büyük (en fazla 200 KB).');
+    if (pending.filter(p => p.kind === 'text').reduce((a, p) => a + p.text.length, 0) > 400000) throw new Error('Dosya sınırına ulaşıldı.');
+    const t = await f.text();
+    if (t.indexOf('\u0000') !== -1) throw new Error(f.name + ' metin dosyası gibi görünmüyor.');
+    const m = /\.([A-Za-z0-9]+)$/.exec(f.name);
+    pending.push({kind:'text', id:uid(), name:f.name, ext:m ? m[1].toLowerCase() : '', text:t});
+    pendingChanged();
+  }
+  async function handleFiles(list){
+    for (const f of Array.from(list)){
+      try {
+        if (/^image\//.test(f.type) || /\.(heic|heif|png|jpe?g|webp|gif)$/i.test(f.name)){
+          const im = await loadImg(f); addImageAtt(im, im.naturalWidth, im.naturalHeight);
+        } else if (f.type.indexOf('text/') === 0 || TEXT_EXT.test(f.name)){
+          await addTextFile(f);
+        } else toast('Desteklenmeyen dosya: ' + f.name);
+      } catch(e){ toast(e.message || 'Dosya eklenemedi.'); }
+    }
+  }
+  function pendingChanged(){ renderPending(); renderChips(); updatePlaceholder(); }
+  function renderPending(){
+    const box = $('pend'); box.textContent = ''; box.classList.toggle('has', pending.length > 0);
+    pending.forEach(p => {
+      const d = document.createElement('div'); d.className = 'pi' + (p.kind === 'text' ? ' file' : '');
+      if (p.kind === 'image'){ const im = document.createElement('img'); im.src = p.thumb; im.alt = 'Eklenen fotoğraf'; d.appendChild(im); }
+      else { const n = document.createElement('span'); n.className = 'nm'; n.textContent = p.name; d.appendChild(n); }
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '×'; x.setAttribute('aria-label', 'Eki kaldır');
+      x.addEventListener('click', () => { pending = pending.filter(q => q.id !== p.id); pendingChanged(); });
+      d.appendChild(x); box.appendChild(d);
+    });
+  }
+  function takePending(){ const p = pending; pending = []; pendingChanged(); return p; }
+  function renderChips(){
+    const box = $('chips'); box.textContent = '';
+    const hasImg = pending.some(p => p.kind === 'image');
+    const list = hasImg && S.imgHints ? IMG_HINTS : S.chips;
+    list.forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = t;
+      b.addEventListener('click', () => { if (!busy) ask(t, false, takePending()); });
+      box.appendChild(b);
+    });
+  }
+  $('attach').addEventListener('click', () => $('fileany').click());
+  $('fileany').addEventListener('change', function(){ handleFiles(this.files); this.value = ''; });
+  $('filecam').addEventListener('change', function(){ handleFiles(this.files); this.value = ''; });
+  input.addEventListener('paste', e => {
+    const fs = e.clipboardData && e.clipboardData.files ? Array.from(e.clipboardData.files) : [];
+    if (fs.length){ e.preventDefault(); handleFiles(fs); }
+  });
+  card.addEventListener('dragover', e => { if (e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') !== -1) e.preventDefault(); });
+  card.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){ e.preventDefault(); handleFiles(e.dataTransfer.files); } });
+
+  let camStream = null, camFacing = 'environment';
+  async function startCam(){
+    stopCam();
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:camFacing}, width:{ideal:1920}, height:{ideal:1080}}, audio:false});
+    const v = $('camvideo'); v.srcObject = camStream;
+    try { await v.play(); } catch(e){}
+  }
+  function stopCam(){
+    if (camStream){ camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    const v = $('camvideo'); if (v) v.srcObject = null;
+  }
+  async function openCamera(){
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ $('filecam').click(); return; }
+    camFacing = S.camFacing; $('camera').classList.add('open');
+    try { await startCam(); $('camshot').focus(); }
+    catch(e){
+      closeCamera();
+      toast(e && e.name === 'NotAllowedError' ? 'Kamera izni verilmedi. Cihaz ayarlarından izin ver veya ataç düğmesiyle fotoğraf seç.' : 'Kamera açılamadı. Ataç düğmesiyle fotoğraf seçebilirsin.', 6000);
+    }
+  }
+  function closeCamera(){ stopCam(); $('camera').classList.remove('open'); }
+  $('cam').addEventListener('click', openCamera);
+  $('camclose').addEventListener('click', closeCamera);
+  $('camflip').addEventListener('click', async () => {
+    camFacing = camFacing === 'environment' ? 'user' : 'environment';
+    try { await startCam(); } catch(e){ toast('Kamera değiştirilemedi.'); }
+  });
+  $('camshot').addEventListener('click', () => {
+    const v = $('camvideo'); if (!v.videoWidth) return;
+    try { addImageAtt(v, v.videoWidth, v.videoHeight); closeCamera(); input.focus(); }
+    catch(e){ toast(e.message || 'Fotoğraf alınamadı.'); }
+  });
+
+  // ---- Kod: indir, çalıştır, önizle ----
+  function previewDoc(code, kindName){
+    if (kindName === 'html') return /<html|<!doctype/i.test(code) ? code : '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body>' + code;
+    if (kindName === 'svg') return '<!doctype html><meta charset="utf-8"><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#fff">' + code;
+    const safe = code.replace(/<\/script/gi, '<\\/script');
+    const pre = '(function(){var o=document.getElementById("o");function w(p,a){o.appendChild(document.createTextNode((p?p+" ":"")+Array.prototype.map.call(a,function(x){try{return typeof x==="object"?JSON.stringify(x,null,2):String(x)}catch(e){return String(x)}}).join(" ")+"\\n"))}'
+      + '["log","info","warn","error"].forEach(function(k){console[k]=function(){w(k==="log"||k==="info"?"":k.toUpperCase()+":",arguments)}});'
+      + 'window.onerror=function(m,s,l){w("HATA:",[m+(l?" (satır "+l+")":"")])};window.addEventListener("unhandledrejection",function(e){w("HATA:",[e.reason])})})();';
+    return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:12px;font:14px ui-monospace,Menlo,monospace;background:#fff;color:#111"><pre id="o" style="white-space:pre-wrap;margin:0"></pre><script>' + pre + '<\/script><script>' + safe + '<\/script>';
+  }
+  function openPreview(code, lang){
+    const k = RUN[lang]; if (!k) return;
+    lastFocus = document.activeElement;
+    $('prevtitle').textContent = k === 'js' ? 'Çıktı' : 'Önizleme';
+    $('prevframe').srcdoc = previewDoc(code, k);
+    $('preview').classList.add('open'); $('prevclose').focus();
+  }
+  function closePreview(){
+    $('preview').classList.remove('open'); $('prevframe').srcdoc = '';
+    if (lastFocus && lastFocus.focus){ try { lastFocus.focus(); } catch(e){} }
+  }
+  $('prevclose').addEventListener('click', closePreview);
+  function downloadCode(code, lang){
+    const ext = (has(EXT, lang) ? EXT[lang] : lang).replace(/[^a-z0-9]/g, '') || 'txt';
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([code], {type:'text/plain'}));
+      a.download = 'aurix-kod.' + ext;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    } catch(e){ toast('Dosya indirilemedi.'); }
+  }
+  log.addEventListener('click', e => {
+    const b = e.target.closest ? e.target.closest('button[data-a]') : null;
+    if (!b) return;
+    const box = b.closest('.code'); if (!box) return;
+    const code = box.querySelector('pre').textContent, lang = box.dataset.lang || '';
+    if (b.dataset.a === 'copy') copyText(code, b);
+    else if (b.dataset.a === 'dl') downloadCode(code, lang);
+    else if (b.dataset.a === 'run') openPreview(code, lang);
+  });
+
+  // ---- Eylemler ----
+  function addOpen(m, href, label){
+    const a = document.createElement('a');
+    a.className = 'btn'; a.href = href; a.textContent = label;
+    if (/^https:/.test(href)){ a.target = '_blank'; a.rel = 'noopener'; }
+    m.appendChild(a); log.scrollTop = log.scrollHeight;
+  }
+  function runAction(m, a, nav){
+    if (!a || typeof a !== 'object') return;
+    if (a.type === 'set_timer'){ addTimer(a.seconds, a.label); return; }
+    if (a.type === 'set_reminder'){ addReminder(a.text, a.at, a.repeat); return; }
+    if (a.type === 'cancel_reminder'){
+      let i = -1;
+      if (a.id) i = reminders.findIndex(r => r.id === a.id);
+      else if (Number.isInteger(a.index) && a.index >= 0 && a.index < reminders.length) i = a.index;
+      if (i >= 0){ reminders.splice(i, 1); store('aurix.reminders', reminders); renderReminders(); }
+      return;
+    }
+    if (a.type === 'remember'){
+      if (typeof a.text === 'string' && a.text.trim() && memory.indexOf(a.text) === -1){
+        const txt = a.text.trim().slice(0, 300);
+        memory.push(txt); store('aurix.memory', memory); renderMem();
+        const n = addMsg('Hafızaya eklendi: ' + txt, 'sys');
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm'; b.textContent = 'Geri al';
+        b.addEventListener('click', () => {
+          const k = memory.lastIndexOf(txt); if (k >= 0){ memory.splice(k, 1); store('aurix.memory', memory); renderMem(); }
+          n.remove();
+        });
+        n.appendChild(b);
+      }
+      return;
+    }
+    if (a.type === 'forget'){
+      let i = -1;
+      if (typeof a.text === 'string') i = memory.indexOf(a.text);
+      if (i < 0 && Number.isInteger(a.index) && a.index >= 0 && a.index < memory.length) i = a.index;
+      if (i >= 0){ memory.splice(i, 1); store('aurix.memory', memory); renderMem(); }
+      return;
+    }
+    if (a.type === 'set_city'){ if (a.city) setCity(String(a.city)); return; }
+    let href, label, auto = false;
+    if (a.type === 'open_app' && typeof a.app === 'string' && has(APPS, a.app)){ href = APPS[a.app][0]; label = APPS[a.app][1] + "'ı aç"; auto = true; }
+    else if (a.type === 'open_url'){
+      if (typeof a.url === 'string' && /^https:\/\/[^\s]+$/i.test(a.url)){ href = a.url; label = 'Siteyi aç'; }
+      else { addMsg('Güvenlik nedeniyle yalnızca https bağlantıları açılır.', 'sys'); return; }
+    }
+    if (!href) return;
+    addOpen(m, href, label);
+    if (auto && !nav.done){
+      nav.done = true;
+      setTimeout(() => { window.location.href = href; }, 500);
+    }
+  }
+
+  function setBusy(b){
+    busy = b;
+    card.classList.toggle('busy', b);
+    sendBtn.disabled = b; $('mic').disabled = b;
+    renderStatus();
+  }
+
+  function buildCtx(){
+    const now = new Date();
+    reminders.sort((a, b) => a.at - b.at);
+    return {
+      now: isoLocal(now),
+      nowText: now.toLocaleString('tr-TR', {dateStyle:'full', timeStyle:'short'}),
+      timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
+      weather: wxText,
+      memory: memory,
+      timers: timers.map(t => t.label + ' (' + fmt(Math.max(0, Math.round((t.end - Date.now()) / 1000))) + ' kaldı)'),
+      reminders: reminders.map(r => r.text + ' — ' + fmtAt(r.at) + (r.repeat && has(REP, r.repeat) ? ' (' + REP[r.repeat] + ')' : '')),
+      reminderItems: reminders.map(r => ({id:r.id, text:r.text, at:isoLocal(new Date(r.at)), repeat:r.repeat || null})),
+      profile: {
+        name: S.name, callMe: S.callMe, about: S.about, tone: S.tone, instructions: S.instructions,
+        replyLength: S.replyLen, language: S.lang, emoji: S.emoji, depth: S.depth,
+        codeMode: S.codeMode, codeLang: S.codeLang, codeExplain: S.codeExplain
+      },
+      capabilities: {vision:true, files:true, codeBlocks:true, tables:true, repeats:Object.keys(REP)}
+    };
+  }
+
+  // ---- Soru sorma ----
+  function restore(text, atts){
+    if (text && !input.value) input.value = text;
+    pending = atts.concat(pending); pendingChanged(); autoGrow();
+  }
+  async function ask(text, viaVoice, atts, opts){
+    if (!ready || busy) return;
+    text = String(text || '').trim(); atts = atts || []; opts = opts || {};
+    const origText = text;
+    const imgs = atts.filter(a => a.kind === 'image'), files = atts.filter(a => a.kind === 'text');
+    if (!text && !atts.length) return;
+    if (!navigator.onLine){
+      addMsg('Çevrimdışısın. Bağlantı gelince tekrar gönder; mesajın yazı alanında duruyor.', 'sys');
+      restore(origText, atts); return;
+    }
+    if (!text) text = imgs.length ? 'Bu görselde ne var? Kısaca anlat, yazı varsa oku.' : 'Bu dosyayı incele.';
+    let full = text;
+    files.forEach(f => { full += '\n\n[Dosya: ' + f.name + ']\n```' + f.ext + '\n' + f.text + '\n```'; });
+    lastVoice = !!viaVoice;
+    unlockAudio(); unlockSpeech(); stopSpeak();
+    const c = ensureChat(), chatId = c.id;
+    const um = {role:'user', content:full};
+    const view = opts.view || (files.length ? text + '\nDosya: ' + files.map(f => f.name).join(', ') : '');
+    if (view && view !== full) um.view = view;
+    const thumbs = opts.thumbs || imgs.map(i => i.thumb);
+    if (thumbs.length) um.thumbs = thumbs;
+    c.msgs.push(um);
+    const userEl = addUser(um, c.msgs.length - 1);
+    if (c.msgs.length === 1) c.title = text.slice(0, 40);
+    c.t = Date.now(); saveChats();
+    setBusy(true);
+    const wait = addMsg('', 'ai');
+    wait.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+
+    let msgs = c.msgs.slice(-14).map(m => ({role:m.role, content:m.content}));
+    while (msgs.length > 1 && msgs[0].role !== 'user') msgs.shift();
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 90000);
+    let j = null, errMsg = '';
+    try {
+      const r = await fetch('/api/chat', {
+        method:'POST', headers:{'Content-Type':'application/json'}, signal:ctl.signal,
+        body: JSON.stringify({messages:msgs, images:imgs.map(i => ({mediaType:'image/jpeg', data:i.data})), context:buildCtx()})
+      });
+      const t = await r.text();
+      try { j = JSON.parse(t); } catch(e){ throw new Error('Sunucudan beklenmeyen cevap geldi (/api/chat bulunamadı olabilir).'); }
+      if (!r.ok) throw new Error(j.error || 'Bir hata oluştu.');
+    } catch(e){
+      errMsg = e.name === 'AbortError' ? 'Sunucu zamanında yanıt vermedi.'
+        : (e instanceof TypeError ? 'Sunucuya ulaşılamadı. Bağlantını kontrol et.' : (e.message || 'Bir hata oluştu.'));
+    }
+    clearTimeout(to);
+
+    if (errMsg){
+      const tc = byId(chatId);
+      if (tc){ tc.msgs.pop(); saveChats(); }
+      userEl.remove();
+      wait.className = 'msg err'; wait.textContent = errMsg;
+      const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'btn sm'; rb.textContent = 'Tekrar dene';
+      rb.addEventListener('click', () => { wait.remove(); ask(origText, viaVoice, atts, opts); });
+      wait.appendChild(rb);
+      setBusy(false);
+      return;
+    }
+    const reply = String(j.reply || '');
+    const tc = byId(chatId);
+    if (tc){ tc.msgs.push({role:'assistant', content:reply}); tc.t = Date.now(); saveChats(); }
+    lastPayload = {chatId:chatId, imgs:imgs};
+    log.querySelectorAll('.regen').forEach(b => b.remove());
+    setAi(wait, reply, {last:true});
+    const acts = Array.isArray(j.actions) ? j.actions : (j.action ? [j.action] : []);
+    const nav = {done:false};
+    acts.forEach(a => { try { runAction(wait, a, nav); } catch(e){} });
+    log.scrollTop = log.scrollHeight;
+    setBusy(false);
+    if (curId === chatId && (viaVoice || speakOn)) speak(reply);
+  }
+  function regen(){
+    const c = cur(); if (!c || busy) return;
+    if (c.msgs.length && c.msgs[c.msgs.length - 1].role === 'assistant') c.msgs.pop();
+    const last = c.msgs[c.msgs.length - 1];
+    if (!last || last.role !== 'user') return;
+    c.msgs.pop(); saveChats(); renderChat();
+    const imgs = lastPayload && lastPayload.chatId === c.id ? lastPayload.imgs : [];
+    if (last.thumbs && last.thumbs.length && !imgs.length) toast('Özgün fotoğraf artık yok; cevap yalnızca metinle yeniden oluşturuluyor.', 5000);
+    ask(last.content, false, imgs, {view:last.view || last.content, thumbs:last.thumbs});
+  }
+  function editMsg(i){
+    const c = cur(); if (!c || busy || !c.msgs[i]) return;
+    const m = c.msgs[i];
+    c.msgs = c.msgs.slice(0, i); saveChats(); renderChat();
+    input.value = m.content.split('\n\n[Dosya: ')[0]; autoGrow(); input.focus();
+  }
+
+  // ---- Giriş alanı ----
+  function autoGrow(){ input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 180) + 'px'; }
+  function send(){
+    if (busy) return;
+    const t = input.value;
+    if (!t.trim() && !pending.length) return;
+    const atts = takePending();
+    input.value = ''; autoGrow();
+    ask(t, false, atts);
+  }
+  input.addEventListener('input', autoGrow);
+  input.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing || e.shiftKey) return;
+    const go = S.enterSend ? true : (e.ctrlKey || e.metaKey);
+    if (go){ e.preventDefault(); send(); }
+  });
+  $('form').addEventListener('submit', e => { e.preventDefault(); send(); });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if ($('preview').classList.contains('open')) closePreview();
+    else if ($('camera').classList.contains('open')) closeCamera();
+    else if ($('drawer').classList.contains('open') || $('sdrawer').classList.contains('open')) closeDrawers();
+  });
+  window.addEventListener('online', renderStatus);
+  window.addEventListener('offline', renderStatus);
+
+  // ---- Başlat ----
+  if ('serviceWorker' in navigator){ navigator.serviceWorker.register('/sw.js').catch(() => {}); }
+  applySettings();
+  renderSpeakBtn(); renderNotif(); renderMem(); renderReminders(); renderPending(); renderStatus();
+  loadChats().then(() => {
+    if (curId && !byId(curId)){ curId = null; store('aurix.current', null); }
+    ready = true;
+    renderChat();
+    tick(); setInterval(tick, 1000);
+    weather(); setInterval(weather, 15 * 60 * 1000);
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden){ tick(); renderNotif(); renderStatus(); } });
+})();
+</script>
+</body>
+</html>
